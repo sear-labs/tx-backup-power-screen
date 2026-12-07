@@ -73,6 +73,7 @@ def main() -> None:
             # the matched building is far from this kind's typical size (hospitals and dialysis only)
             "size_note": None if not isinstance(r.size_check, str) else f"Building {r.size_check}; size uncertain",
             "cost_low_usd": None if pd.isna(r.cost_low_usd) else int(r.cost_low_usd),
+            "cost_mid_usd": None if pd.isna(r.cost_mid_usd) else int(r.cost_mid_usd),   # median ratio; meta's total sums this
             "cost_high_usd": None if pd.isna(r.cost_high_usd) else int(r.cost_high_usd),
             "grant_max_usd": None if pd.isna(r.grant_max_usd) else int(r.grant_max_usd),
             "nox_kg_48h": None if pd.isna(r.nox_kg_48h) else round(r.nox_kg_48h, 1),
