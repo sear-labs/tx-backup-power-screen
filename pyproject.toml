@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tx-backup-power-screen"
-version = "0.1.0"
+version = "0.2.0"
 description = "Which critical facilities in North Texas most need backup power, whether they qualify for the Texas Backup Power Package Program, and what size, cost and ozone-season emissions"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"

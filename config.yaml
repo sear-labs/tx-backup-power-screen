@@ -87,6 +87,9 @@ nri:
   # FEMA National Risk Index v1.20 (December 2025), census tracts
   url: "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Census_Tracts/FeatureServer/0"
   fields: [TRACTFIPS, RISK_SCORE, RISK_RATNG, HWAV_RISKS, WNTW_RISKS, ISTM_RISKS, TRND_RISKS, SWND_RISKS]
+# Facilities dropped by hand, each with its reason
+exclude:
+  "hospital:0014475390": "Texas Vista Medical Center: a San Antonio hospital (closed 2023); its HIFLD point lies in Dallas"
 svi:
   # CDC/ATSDR Social Vulnerability Index 2022, Texas tracts
   url: "https://svi.cdc.gov/Documents/Data/2022/csv/states/Texas.csv"
@@ -139,4 +142,7 @@ reopt:
   # Site.min_resil_time_steps): Feb 15 06:00 (winter morning, as in Uri),
   # Jul 15 20:00 (summer night), Aug 1 17:00 (summer evening peak). Hourly steps.
   outage_start_time_steps: [1087, 4701, 5106]
-  pilot_per_kind: 1             # highest-SVI sized facility of each kind, no size_check flag
+  sample_per_kind: 16           # 4 per size quartile per kind, plus the highest-SVI facility
+  seed: 7
+  poll_s: 60                    # REopt allows 1,000 calls an hour (polls included): 4 jobs x 60 polls/h = 240
+  parallel: 4                   # 8 jobs at 45 s hit the limit on 2026-12-07; failed submits now wait and retry

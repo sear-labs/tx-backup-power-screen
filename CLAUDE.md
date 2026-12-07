@@ -51,4 +51,4 @@ planned with the "Website erickjonesphd.com" chat once results exist.
   set, sizes are screening estimates and labelled so.
 
 **Four-axes answers (standard Part 2c):** actively developed, one writer
-for now, not in a syncing folder, to be published to `sear-labs` (private).
+for now, not in a syncing folder, published to `sear-labs` (public since 2026-12-07, Jones: "push the tools public"; full history checked first).

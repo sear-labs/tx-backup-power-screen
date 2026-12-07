@@ -2,7 +2,7 @@
 
 Which critical facilities in the 16 North Central Texas (NCTCOG) counties most need backup power, whether they fit the **Texas Backup Power Package Program**, and roughly what a system would be: its size, cost, the most grant it could get, and what its gas generator would emit over a 48-hour outage.
 
-This is tool #4 of the North Texas screening tools. Status: **0.1.0, first screen. Sizes are screening estimates until NREL REopt runs.**
+This is tool #4 of the North Texas screening tools. Status: **0.2.0. Costs are screening estimates calibrated against NREL REopt runs for hospitals, dialysis centres and fire/EMS stations; the other kinds are not yet priced.**
 
 ## The program in brief
 
@@ -25,13 +25,15 @@ These points come from 16 TAC §25.513, adopted 2026-05-07, and Utilities Code �
     pip install -e ".[dev]"
     python scripts/fetch_eaglei.py    # once: streams 8 yearly national outage files (~9 GB), keeps Texas
     python scripts/run_all.py
+    python scripts/run_reopt.py       # stratified REopt sample (NREL_API_KEY; 1,000 calls an hour)
+    python scripts/export_web.py      # results/web/ for the demo, with calibrated cost ranges
 
 All settings and sources are in `config.yaml`, with "Check" marking inputs not yet confirmed.
 
 ## What it reports
 
 `results/tables/` (committed deliberately, standard Part 1 rule 5):
-- **`facilities.csv`:** one row per facility (2,488), sorted by the Social Vulnerability Index of its tract. Columns:
+- **`facilities.csv`:** one row per facility (2,487), sorted by the Social Vulnerability Index of its tract. Columns:
   - kind and program category;
   - size hint (beds, dialysis stations, units, shelter capacity);
   - tract social vulnerability, share 65+, disabled, no vehicle;
@@ -48,6 +50,8 @@ All settings and sources are in `config.yaml`, with "Check" marking inputs not y
 - **`by_kind.csv`**, **`summary.json`:** totals.
 
 `results/figures/facility_map_nctcog.png` maps the facilities over tract social vulnerability.
+
+`results/tables/reopt_sample.csv`: the REopt calibration sample. `results/web/`: `facilities_nctcog.json` (one plain record per facility, with the cost range), `meta.json` (totals, calibration, sources) and `tract_svi_nctcog.json` (tract SVI for shading).
 
 ## Method
 
@@ -74,20 +78,21 @@ All settings and sources are in `config.yaml`, with "Check" marking inputs not y
 
 | | NCTCOG (16 counties) |
 |---|---:|
-| Critical facilities found | 2,488 |
-| In the most vulnerable quarter of tracts | 509 |
-| With a screening size | 1,773 |
-| Their critical load | 380 MW |
-| Cost at REopt default prices | about $730 million |
-| Most the $500/kW grant could cover | about $190 million |
-| NOx if every generator ran 48 hours | about 21 tons (20 in nonattainment counties) |
+| Critical facilities found | 2,487 |
+| In the most vulnerable quarter of tracts | 508 |
+| With a screening size | 1,772 |
+| Their critical load | 377 MW |
+| Screening cost at REopt default prices | about $725 million |
+| Most the $500/kW grant could cover | about $189 million |
+| NOx if every generator ran 48 hours | about 21 tons (19.5 in nonattainment counties) |
+| Calibrated cost, the 774 priced hospitals, dialysis centres and fire/EMS stations | about $734 million (midpoint) |
 
 - **Shelters (906) and fire/EMS stations (564) are the most numerous.** Hospitals carry the largest loads.
 - **Outages:** Dallas County has the most outage time, at 9.5 customer-hours per customer per year. Its longest spell with 1%+ of customers out was about 5 days (Winter Storm Uri).
 
 ## REopt pilot
 
-`python scripts/run_reopt.py` sizes the highest-vulnerability facility of each kind with NREL REopt (API v3). The results are in `results/tables/reopt_pilot.csv`.
+The first REopt runs (API v3) sized the highest-vulnerability facility of each kind; the results are in `results/tables/reopt_pilot.csv`.
 - **Outages:** each system must carry critical load through three 48-hour outages: a winter morning start as in Uri, a summer night and a summer evening peak.
 - **Starting mix:** PV and battery start at the screening sizes; REopt sizes the generator and adds whatever is economic.
 - **Price:** electricity at EIA's 2025 Texas commercial average, 8.56¢/kWh.
@@ -105,13 +110,28 @@ All settings and sources are in `config.yaml`, with "Check" marking inputs not y
 - **Totals are about 1.4–2.3 times the screening cost,** mostly that solar. So the screening totals above are a floor.
 - **Unserved load:** REopt reports none in any of the three outages for five of the six. The shelter's run returned no outage output and no generator, so it needs checking before anyone relies on it. Its school-type load is low at night.
 
+## REopt calibration
+
+`python scripts/run_reopt.py` runs a stratified sample: 16 facilities per kind, spread over the quartiles of critical load, plus the highest-vulnerability facility of each kind. The outages, starting sizes and prices are as in the pilot above. For each kind with at least 5 optimal runs, the ratio of REopt's capital cost to the screening cost sets the published range: the 25th–75th percentile of the ratio times each facility's screening cost, with the median as the midpoint. The grant maximum is the lesser of $500/kW × critical load and the top of the range.
+
+| Kind | Runs | Ratio, 25th / median / 75th |
+|---|---:|---|
+| Hospital | 17 | 2.35 / 2.63 / 2.77 |
+| Dialysis | 14 | 1.48 / 1.54 / 1.56 |
+| Fire/EMS | 17 | 1.42 / 1.47 / 1.52 |
+
+- **Not yet calibrated:** nursing homes, police, shelters and senior housing. Their runs hit NREL's limit of 1,000 calls an hour on 2026-12-07 (polling counts against it) and are being rerun at 4 jobs a minute with retries. Until then they have no dollar figures.
+- **Three small dialysis loads and one nursing home** returned REopt errors and are left out.
+- **Hospitals' ratio is highest** because REopt adds the most solar where loads are largest.
+
 ## Limits
 
-- **Footprint matching is approximate.** 53 hospitals and dialysis centres matched a footprint far from their type's typical size, such as a clinic inside a hospital or mall; they are flagged in `size_check`. Proxy types make sizes for nursing homes, police, fire, shelters and senior housing rougher.
+- **One record dropped by hand** (`exclude` in `config.yaml`): HIFLD lists Texas Vista Medical Center, a San Antonio hospital that closed in 2023, as open, with its point in Dallas.
+- **Footprint matching is approximate.** 52 hospitals and dialysis centres matched a footprint far from their type's typical size, such as a clinic inside a hospital or mall; they are flagged in `size_check`. Proxy types make sizes for nursing homes, police, fire, shelters and senior housing rougher.
 - **No size for wastewater plants yet:** their load depends on plant flow, not floor area.
 - **Not covered yet:** drinking-water plants, cooling centres, urgent care and public health departments. No public dataset with locations was found.
 - **Existing generators** are known only where FEMA's shelter data records them.
-- **REopt has sized only the pilot set so far.** Running all 1,773 facilities takes about 1,800 API jobs, against a limit of 1,000 calls an hour.
+- **REopt has sized only a sample.** Every facility is scaled from its kind's sample; a design would need its own run and site data.
 
 ## Licence
 

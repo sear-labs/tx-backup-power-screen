@@ -51,7 +51,11 @@ def run(post: dict, cache: Path, poll_s: int = 10, timeout_s: int = 1800) -> dic
     if cache.exists():
         return json.loads(cache.read_text())
     h = {"X-Api-Key": api_key(), "Content-Type": "application/json"}
-    r = requests.post(f"{BASE}/job/", headers=h, data=json.dumps(post), timeout=120)
+    for _ in range(20):                  # over the hourly limit (429): wait and retry, up to ~40 min
+        r = requests.post(f"{BASE}/job/", headers=h, data=json.dumps(post), timeout=120)
+        if r.status_code != 429:
+            break
+        time.sleep(120)
     if not r.ok:
         raise RuntimeError(f"REopt submit {r.status_code}: {r.text[:500]}")
     uuid = r.json()["run_uuid"]

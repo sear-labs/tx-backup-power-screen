@@ -1,0 +1,57 @@
+{
+  "facilities": 2487,
+  "by_kind": {
+    "Emergency shelter": 906,
+    "Fire or EMS station": 564,
+    "Nursing home": 262,
+    "Police station": 218,
+    "Hospital": 181,
+    "Dialysis center": 155,
+    "Wastewater plant": 117,
+    "Senior housing (HUD)": 84
+  },
+  "in_most_vulnerable_quarter": 508,
+  "priced": 774,
+  "cost_mid_total_musd": 734.0,
+  "grant_max_total_musd_priced": 86.0,
+  "sized": 1772,
+  "grant_max_total_musd_sized": 189.0,
+  "tract_svi_file": "tract_svi_nctcog.json (CDC/ATSDR SVI 2022 percentile x 100, by 2020 tract GEOID)",
+  "calibration": [
+    {
+      "kind": "dialysis",
+      "n": 14,
+      "ratio_p25": 1.48,
+      "ratio_median": 1.54,
+      "ratio_p75": 1.56
+    },
+    {
+      "kind": "fire_ems",
+      "n": 17,
+      "ratio_p25": 1.42,
+      "ratio_median": 1.47,
+      "ratio_p75": 1.52
+    },
+    {
+      "kind": "hospital",
+      "n": 17,
+      "ratio_p25": 2.35,
+      "ratio_median": 2.63,
+      "ratio_p75": 2.77
+    }
+  ],
+  "outage_years": "2018-2025",
+  "sources": [
+    "HIFLD hospitals (Penn State PASDA mirror)",
+    "CMS nursing homes and dialysis",
+    "USGS National Structures",
+    "FEMA National Shelter System",
+    "EPA FRS wastewater",
+    "HUD assisted multifamily",
+    "ORNL EAGLE-I outages",
+    "FEMA National Risk Index",
+    "CDC/ATSDR SVI 2022",
+    "Microsoft building footprints (ODbL)",
+    "NREL ComStock and REopt"
+  ]
+}

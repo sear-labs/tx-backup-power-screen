@@ -1,0 +1,117 @@
+"""Web export for the demo: python scripts/export_web.py (after run_all.py,
+and after run_reopt.py for cost ranges).
+
+Writes results/web/facilities_nctcog.json (one record per facility, plain
+fields) and results/web/meta.json (headline numbers, calibration, sources).
+
+Costs: the screening cost is scaled by the REopt/screening cost ratio of the
+REopt sample for that facility kind. The range is the ratio's 25th-75th
+percentile; the midpoint is the median. Kinds with fewer than 5 REopt
+results get no dollar figures.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import sys
+
+import numpy as np
+import pandas as pd
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+T = ROOT / "results" / "tables"
+OUT = ROOT / "results" / "web"
+sys.path.insert(0, str(ROOT / "src"))
+from tx_backup_power_screen import sources  # noqa: E402
+
+
+def _s(x):
+    """A text field, or None (never NaN, which browsers' JSON parsers reject)."""
+    return x if isinstance(x, str) and x.strip() else None
+
+LABEL = {"hospital": "Hospital", "nursing_home": "Nursing home", "dialysis": "Dialysis center",
+         "fire_ems": "Fire or EMS station", "police": "Police station", "shelter": "Emergency shelter",
+         "wastewater": "Wastewater plant", "senior_housing": "Senior housing (HUD)"}
+QUALIFIES = {"(vi) local designation needed": "Only if the city or county designates it"}
+
+
+def calibration(min_n: int = 5) -> pd.DataFrame:
+    p = T / "reopt_sample.csv"
+    if not p.exists():
+        return pd.DataFrame(columns=["kind", "n", "ratio_p25", "ratio_median", "ratio_p75"])
+    s = pd.read_csv(p)
+    s = s[s.reopt_status.eq("optimal") & s.reopt_capital_cost_usd.notna() & (s.cost_usd > 0)]
+    s["ratio"] = s.reopt_capital_cost_usd / s.cost_usd
+    c = s.groupby("kind").ratio.agg(n="size", ratio_p25=lambda x: x.quantile(.25), ratio_median="median",
+                                    ratio_p75=lambda x: x.quantile(.75)).reset_index()
+    return c[c.n >= min_n]
+
+
+def main() -> None:
+    t = pd.read_csv(T / "facilities.csv", dtype={"tract": str})
+    cal = calibration()
+    t = t.merge(cal, on="kind", how="left")
+    for q, col in (("ratio_p25", "cost_low_usd"), ("ratio_median", "cost_mid_usd"), ("ratio_p75", "cost_high_usd")):
+        t[col] = (t.cost_usd * t[q]).round(-3)
+    t["grant_max_usd"] = np.fmin(500 * t.critical_kw, t.cost_high_usd).round(-3)   # $500/kW cap, 16 TAC 25.513(g)(2)
+
+    def rec(r):
+        size = None if pd.isna(r.size_hint) else f"{int(r.size_hint):,} {r.size_unit}"
+        return {
+            "id": r.facility_id, "kind": LABEL[r.kind], "name": _s(r["name"]), "city": _s(r.city), "county": r.county,
+            "lat": round(r.lat, 5), "lon": round(r.lon, 5), "size": size,
+            "qualifies": QUALIFIES.get(r.category, "Yes, by facility type"),
+            "generator_on_record": r.generator_onsite if isinstance(r.generator_onsite, str) else None,
+            "vulnerability_pct": None if pd.isna(r.svi_percentile) else round(100 * r.svi_percentile),
+            "most_vulnerable_quarter": bool(r.svi_percentile >= 0.75),   # unrounded test, as in summary.json
+            "hazard_rating": r.nri_risk_rating if isinstance(r.nri_risk_rating, str) else None,
+            "county_outage_hours_per_year": round(r.customer_hours_out_per_customer_yr, 1),
+            "county_longest_outage_hours": round(r.longest_spell_hours),
+            "critical_load_kw": None if pd.isna(r.critical_kw) else int(round(r.critical_kw)),
+            # the matched building is far from this kind's typical size (hospitals and dialysis only)
+            "size_note": None if not isinstance(r.size_check, str) else f"Building {r.size_check}; size uncertain",
+            "cost_low_usd": None if pd.isna(r.cost_low_usd) else int(r.cost_low_usd),
+            "cost_high_usd": None if pd.isna(r.cost_high_usd) else int(r.cost_high_usd),
+            "grant_max_usd": None if pd.isna(r.grant_max_usd) else int(r.grant_max_usd),
+            "nox_kg_48h": None if pd.isna(r.nox_kg_48h) else round(r.nox_kg_48h, 1),
+            "ozone_nonattainment": bool(r.ozone_nonattainment),
+        }
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    recs = [rec(r) for _, r in t.iterrows()]
+    (OUT / "facilities_nctcog.json").write_text(json.dumps(recs, separators=(",", ":"), allow_nan=False))
+    cfg = yaml.safe_load(open(ROOT / "config.yaml"))
+    svi = sources.svi_tracts(cfg["svi"])
+    svi = svi[svi.FIPS.str[2:5].isin(cfg["counties"].values()) & (svi.RPL_THEMES >= 0)]
+    (OUT / "tract_svi_nctcog.json").write_text(json.dumps(
+        {f: round(100 * v, 1) for f, v in zip(svi.FIPS, svi.RPL_THEMES)}, separators=(",", ":"), allow_nan=False))
+    s = json.loads((T / "summary.json").read_text())
+    priced = t[t.cost_mid_usd.notna()]
+    meta = {
+        "facilities": s["facilities"], "by_kind": {LABEL[k]: v for k, v in s["by_kind"].items()},
+        "in_most_vulnerable_quarter": s["in_high_svi_tracts"],
+        "priced": int(len(priced)),
+        "cost_mid_total_musd": round(float(priced.cost_mid_usd.sum() / 1e6), 0) if len(priced) else None,
+        "grant_max_total_musd_priced": round(float(priced.grant_max_usd.sum() / 1e6), 0) if len(priced) else None,
+        # the $500/kW cap needs only a critical load, so it is shown wherever a load is estimated
+        "sized": int(t.critical_kw.notna().sum()),
+        "grant_max_total_musd_sized": round(float(t.grant_max_usd.sum() / 1e6), 0),
+        "tract_svi_file": "tract_svi_nctcog.json (CDC/ATSDR SVI 2022 percentile x 100, by 2020 tract GEOID)",
+        "calibration": cal.round(2).to_dict("records"),
+        "outage_years": "2018-2025",
+        "sources": ["HIFLD hospitals (Penn State PASDA mirror)", "CMS nursing homes and dialysis", "USGS National Structures",
+                    "FEMA National Shelter System", "EPA FRS wastewater", "HUD assisted multifamily",
+                    "ORNL EAGLE-I outages", "FEMA National Risk Index", "CDC/ATSDR SVI 2022",
+                    "Microsoft building footprints (ODbL)", "NREL ComStock and REopt"],
+    }
+    (OUT / "meta.json").write_text(json.dumps(meta, indent=2, allow_nan=False))
+    print(json.dumps({k: meta[k] for k in ("facilities", "in_most_vulnerable_quarter", "sized", "priced",
+                                           "cost_mid_total_musd", "grant_max_total_musd_priced",
+                                           "grant_max_total_musd_sized")}),
+          (OUT / "facilities_nctcog.json").stat().st_size // 1024, "KB")
+
+
+if __name__ == "__main__":
+    main()

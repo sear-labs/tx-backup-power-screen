@@ -39,7 +39,8 @@ def inventory(cfg: dict) -> pd.DataFrame:
                                            "zip_code")
                 d.to_parquet(path, index=False)
         parts.append(screen.unify(kind, d, spec).assign(comstock=spec["comstock"]))
-    return pd.concat(parts, ignore_index=True)
+    f = pd.concat(parts, ignore_index=True)
+    return f[~f.facility_id.isin(cfg.get("exclude", {}))].reset_index(drop=True)
 
 
 def geocode_misses() -> int:
