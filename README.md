@@ -1,0 +1,103 @@
+# tx-backup-power-screen
+
+Which critical facilities in the 16 North Central Texas (NCTCOG) counties most need backup power, whether they fit the **Texas Backup Power Package Program**, and roughly what a system would be: its size, cost, the most grant it could get, and what its gas generator would emit over a 48-hour outage.
+
+This is tool #4 of the North Texas screening tools. Status: **0.1.0, first screen. Sizes are screening estimates until NREL REopt runs.**
+
+## The program in brief
+
+These points come from 16 TAC §25.513, adopted 2026-05-07, and Utilities Code §§34.0201–34.0205.
+- **Eligible facilities:** a closed list:
+  - hospitals, fire, police, ambulance dispatch, and water or wastewater plants;
+  - nursing, assisted living, hospice and dialysis;
+  - heating or cooling centres and storm or homeless shelters;
+  - some fuel stations and groceries;
+  - 911 and alert communications;
+  - other facilities a local government designates.
+- **System:** gas or propane, with solar and a battery, able to run 48 hours without refuelling. Its size is the facility's critical load, up to 2.5 MW.
+- **Money:** a grant of at most $500 per kW; the rest can be a forgivable loan.
+- **Selection:** the PUCT reviews applications first come, first served. Applications are not open yet (December 2026).
+
+**This screen's ranking is for outreach, not a prediction of awards.** The PUCT does not weigh social vulnerability or outage history.
+
+## Run
+
+    pip install -e ".[dev]"
+    python scripts/fetch_eaglei.py    # once: streams 8 yearly national outage files (~9 GB), keeps Texas
+    python scripts/run_all.py
+
+All settings and sources are in `config.yaml`, with "Check" marking inputs not yet confirmed.
+
+## What it reports
+
+`results/tables/` (committed deliberately, standard Part 1 rule 5):
+- **`facilities.csv`:** one row per facility (2,488), sorted by the Social Vulnerability Index of its tract. Columns:
+  - kind and program category;
+  - size hint (beds, dialysis stations, units, shelter capacity);
+  - tract social vulnerability, share 65+, disabled, no vehicle;
+  - FEMA National Risk Index (overall, heat wave, winter weather, ice storm, tornado);
+  - county outage history;
+  - footprint, floor area and estimated critical load;
+  - generator, battery and PV sizes, cost, maximum grant and the loan for the rest;
+  - outage energy and 48-hour NOx.
+- **`county_outages.csv`:** per county, 2018–2025:
+  - customer-hours out per customer per year;
+  - hours per year with 1%+ of customers out for 8 hours or more;
+  - longest such spell;
+  - worst share out at once.
+- **`by_kind.csv`**, **`summary.json`:** totals.
+
+`results/figures/facility_map_nctcog.png` maps the facilities over tract social vulnerability.
+
+## Method
+
+- **Facilities:** HIFLD Open was retired in August 2025, so each layer comes from the agency or a mirror. See `config.yaml`.
+  - Hospitals: HIFLD via the Penn State PASDA mirror.
+  - Nursing homes and dialysis: CMS. Dialysis addresses are placed by the Census Geocoder; 104 of 744 Texas centres were not matched.
+  - Fire/EMS and police: USGS National Structures.
+  - Shelters: FEMA National Shelter System.
+  - Wastewater plants: EPA FRS/ICIS, effective POTW permits.
+  - Senior housing: HUD assisted multifamily, elderly or Section 202. It is not on the program's list and needs local designation.
+- **Load:** each facility point takes the Microsoft building footprint that contains it, or the nearest within 30 m. Floor area is the footprint times storeys, from the footprint height.
+  - Peak load is floor area × the median peak W/sq ft of NREL ComStock 2025 R3 buildings of the matching type in Dallas County.
+  - Nursing homes, fire, police, shelters and senior housing use proxy types.
+  - Critical load is 50% of peak (REopt's default), capped at 2.5 MW.
+- **Sizes:** these are starting sizes, not designs. The generator carries the critical load. The battery covers one hour of it. PV recharges the battery in six hours, limited by the roof. That rule was in PUCT's proposed rule and removed at adoption, so vendors now choose.
+  - Costs are REopt.jl v1.1.0 defaults (ATB 2025). The generator cost is REopt's outage-only generator, which is diesel-based; gas units cost more.
+- **Emissions:** the generator covers 48 hours of critical load less the day's PV, at the federal limit for new emergency gas engines (40 CFR 60 JJJJ: 2.0 g NOx per hp-hr). That is an upper bound. Ten of the 16 counties are in the DFW ozone nonattainment area.
+- **Risk:**
+  - outage history: ORNL EAGLE-I county data, 15-minute, 2018–2025 (Brelsford et al. 2024);
+  - FEMA National Risk Index v1.20, by tract;
+  - CDC/ATSDR SVI 2022, by tract.
+
+## First results
+
+| | NCTCOG (16 counties) |
+|---|---:|
+| Critical facilities found | 2,488 |
+| In the most vulnerable quarter of tracts | 509 |
+| With a screening size | 1,773 |
+| Their critical load | 380 MW |
+| Cost at REopt default prices | about $730 million |
+| Most the $500/kW grant could cover | about $190 million |
+| NOx if every generator ran 48 hours | about 21 tons (20 in nonattainment counties) |
+
+- **Shelters (906) and fire/EMS stations (564) are the most numerous.** Hospitals carry the largest loads.
+- **Outages:** Dallas County has the most outage time, at 9.5 customer-hours per customer per year. Its longest spell with 1%+ of customers out was about 5 days (Winter Storm Uri).
+
+## Limits
+
+- **Footprint matching is approximate.** 53 hospitals and dialysis centres matched a footprint far from their type's typical size, such as a clinic inside a hospital or mall; they are flagged in `size_check`. Proxy types make sizes for nursing homes, police, fire, shelters and senior housing rougher.
+- **No size for wastewater plants yet:** their load depends on plant flow, not floor area.
+- **Not covered yet:** drinking-water plants, cooling centres, urgent care and public health departments. No public dataset with locations was found.
+- **Existing generators** are known only where FEMA's shelter data records them.
+- **REopt sizing** needs an NREL API key (`NREL_API_KEY`).
+
+## Licence
+
+MIT. Data:
+- CMS, HUD, USGS, FEMA, EPA and Census data are public.
+- EAGLE-I: figshare.
+- FEMA NRI and CDC SVI: public.
+- NREL ComStock: CC BY 4.0.
+- Microsoft building footprints: ODbL. Floor areas derived from them carry that licence.

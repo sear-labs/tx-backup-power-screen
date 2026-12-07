@@ -100,6 +100,9 @@ buildings:
   links: "https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv"
   match_m: 30                   # facility point to footprint: containing, else nearest within this
   storey_m: 3.5                 # storeys from footprint height when known
+  # Flag footprints far from the typical size only where the ComStock type is
+  # a true match, not a proxy (fire, police, shelter, nursing, senior housing)
+  size_check_kinds: [hospital, dialysis]
 comstock:
   # NREL ComStock 2025 Release 3 (AMY2018), Dallas County baseline buildings:
   # median peak W/sq ft and kWh/sq ft by building type.

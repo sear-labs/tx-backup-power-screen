@@ -113,7 +113,7 @@ def comstock_intensity(cs: pd.DataFrame) -> pd.DataFrame:
                          for t, d in cs.groupby("in.comstock_building_type")])
 
 
-def size_systems(g: pd.DataFrame, s: dict, c: dict, e: dict) -> pd.DataFrame:
+def size_systems(g: pd.DataFrame, s: dict, c: dict, e: dict, check_kinds: tuple = ()) -> pd.DataFrame:
     """Screening sizes, costs, grant and 48-h generator NOx per facility.
 
     Peak load = floor area x ComStock peak intensity; critical = fraction x
@@ -125,7 +125,9 @@ def size_systems(g: pd.DataFrame, s: dict, c: dict, e: dict) -> pd.DataFrame:
     # flag footprints far from the type's typical size (a shared or
     # neighbouring building matched); kept, but marked for review
     r = g.floor_sqft / g.median_sqft
-    g["size_check"] = np.select([r > 5, r < 0.2], ["much larger than typical", "much smaller than typical"], "")
+    g["size_check"] = np.where(g.kind.isin(check_kinds),
+                               np.select([r > 5, r < 0.2], ["much larger than typical", "much smaller than typical"],
+                                         ""), "")
     g["peak_kw"] = g.floor_sqft * g.peak_w_sqft / 1000
     g["annual_kwh"] = g.floor_sqft * g.kwh_sqft
     g["critical_kw"] = np.minimum(g.peak_kw * s["critical_load_fraction"], s["cap_kw"])

@@ -84,7 +84,7 @@ def main() -> None:
     g = screen.match_footprints(g, b, cfg["buildings"]["match_m"], cfg["buildings"]["storey_m"])
     ci = screen.comstock_intensity(sources.comstock_buildings(cfg["comstock"]))
     g = g.merge(ci[["comstock", "peak_w_sqft", "kwh_sqft", "median_sqft"]], on="comstock", how="left")
-    g = screen.size_systems(g, cfg["sizing"], cfg["costs"], cfg["emissions"])
+    g = screen.size_systems(g, cfg["sizing"], cfg["costs"], cfg["emissions"], tuple(cfg["buildings"]["size_check_kinds"]))
 
     nri = sources.nri_tracts(cfg["nri"], cfg["state_fips"]).rename(columns={"TRACTFIPS": "tract"})
     svi = sources.svi_tracts(cfg["svi"]).rename(columns={"FIPS": "tract"})
