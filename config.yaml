@@ -1,0 +1,130 @@
+# tx-backup-power-screen: every setting the pipeline reads. A scenario change
+# is an edit here, never in code. "Check" marks inputs not yet confirmed
+# against a primary source.
+
+state_fips: "48"
+# North Central Texas Council of Governments, 16 counties (county FIPS)
+counties: {Collin: "085", Dallas: "113", Denton: "121", Ellis: "139", Erath: "143", Hood: "221", Hunt: "231",
+           Johnson: "251", Kaufman: "257", Navarro: "349", "Palo Pinto": "363", Parker: "367", Rockwall: "397",
+           Somervell: "425", Tarrant: "439", Wise: "497"}
+# DFW ozone nonattainment area, 2008 8-hour standard (severe since 2022-11-07). Check
+ozone_nonattainment: [Collin, Dallas, Denton, Ellis, Johnson, Kaufman, Parker, Rockwall, Tarrant, Wise]
+
+# --- facilities --------------------------------------------------------------
+# Each layer: where it comes from, which fields to read (never contact names,
+# phone numbers or e-mail), and its 16 TAC 25.513(b)(1)(C) category.
+# HIFLD Open was retired in Aug 2025; layers come from the agencies or mirrors.
+facilities:
+  hospital:
+    source: "HIFLD Hospitals, Penn State PASDA mirror (source date to 2024-04)"
+    url: "https://mapservices.pasda.psu.edu/server/rest/services/pasda/HIFLD_FEMA/MapServer/51"
+    where: "STATE='TX' AND STATUS='OPEN'"
+    fields: [ID, NAME, CITY, COUNTYFIPS, TYPE, BEDS, OWNER, LATITUDE, LONGITUDE]
+    category: "(i) hospital"
+    comstock: Hospital
+  nursing_home:
+    source: "CMS Nursing Home Provider Information (data.cms.gov 4pq5-n9py)"
+    cms_id: "4pq5-n9py"
+    fields: [cms_certification_number_ccn, provider_name, citytown, countyparish, number_of_certified_beds,
+             average_number_of_residents_per_day, ownership_type, latitude, longitude]
+    category: "(ii) nursing"
+    comstock: SmallHotel          # proxy: no nursing type in ComStock; 24-h occupied lodging. Check
+  dialysis:
+    source: "CMS Dialysis Facility Listing (data.cms.gov 23ew-n7w9), geocoded by the Census Geocoder"
+    cms_id: "23ew-n7w9"
+    fields: [cms_certification_number_ccn, facility_name, address_line_1, citytown, state, zip_code, countyparish,
+             of_dialysis_stations, profit_or_nonprofit]
+    category: "(ii) dialysis"
+    comstock: Outpatient
+  fire_ems:
+    source: "USGS National Structures Dataset, Fire Stations/EMS Stations (FCODE 74026)"
+    url: "https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/51"
+    where: "STATE='TX'"
+    fields: [PERMANENT_IDENTIFIER, NAME, CITY, LOADDATE]
+    category: "(i) fire station"
+    comstock: SmallOffice         # proxy for public order and safety. Check
+  police:
+    source: "USGS National Structures Dataset, Police Stations"
+    url: "https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/53"
+    where: "STATE='TX'"
+    fields: [PERMANENT_IDENTIFIER, NAME, CITY, LOADDATE]
+    category: "(i) police station"
+    comstock: SmallOffice
+  shelter:
+    source: "FEMA National Shelter System, shelter locations"
+    url: "https://gis.fema.gov/arcgis/rest/services/NSS/FEMA_NSS/FeatureServer/5"
+    where: "state='TX'"
+    fields: [shelter_id, shelter_name, city, county_parish, facility_type, evacuation_capacity,
+             post_impact_capacity, generator_onsite, latitude, longitude]
+    category: "(iii) storm or homeless shelter"
+    comstock: PrimarySchool       # most NSS shelters are schools and churches. Check
+  wastewater:
+    source: "EPA FRS/ICIS-NPDES wastewater treatment plants (POTWs), effective permits"
+    url: "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FRS_Wastewater/FeatureServer/0"
+    where: "CWP_STATE='TX'"
+    fields: [NPDES_ID, CWP_NAME, CWP_CITY, FAC_DERIVED_FIPS, CWP_PERMIT_STATUS_DESC, CWP_MAJOR_MINOR_STATUS,
+             CWP_FACILITY_TYPE_INDICATOR, FAC_LAT, FAC_LONG]
+    category: "(i) critical wastewater facility"
+    comstock: null                # process load, not a building; sized from plant flow later
+  senior_housing:
+    source: "HUD Multifamily Properties - Assisted, elderly client group or Section 202"
+    url: "https://services.arcgis.com/VTyQ9soqVukalItT/arcgis/rest/services/Multifamily_Properties_Assisted/FeatureServer/0"
+    where: "STATE2KX='48' AND (CLIENT_GROUP_TYPE='Elderly' OR IS_202_811_IND='Y')"
+    fields: [PROPERTY_ID, PROPERTY_NAME_TEXT, PLACED_BASE_CITY_NAME_TEXT, CURCNTY, CLIENT_GROUP_NAME,
+             TOTAL_UNIT_COUNT, TOTAL_ASSISTED_UNIT_COUNT, ELDLY_PRCNT, LAT, LON]
+    # Not on the closed list: eligible only if a local governing body designates it, (C)(vi)
+    category: "(vi) local designation needed"
+    comstock: SmallHotel          # proxy. Check
+
+# --- risk --------------------------------------------------------------------
+eaglei:
+  # ORNL EAGLE-I county outages, Brelsford et al. (2024) Sci Data 11:271;
+  # figshare doi:10.6084/m9.figshare.24237376.v4. 15-minute customers out by county.
+  article: "https://api.figshare.com/v2/articles/24237376"
+  years: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]   # data-quality index starts 2018
+  long_outage_hours: 8          # an event counts as long when 1%+ of customers stay out this long
+nri:
+  # FEMA National Risk Index v1.20 (December 2025), census tracts
+  url: "https://services.arcgis.com/XG15cJAlne2vxtgt/arcgis/rest/services/National_Risk_Index_Census_Tracts/FeatureServer/0"
+  fields: [TRACTFIPS, RISK_SCORE, RISK_RATNG, HWAV_RISKS, WNTW_RISKS, ISTM_RISKS, TRND_RISKS, SWND_RISKS]
+svi:
+  # CDC/ATSDR Social Vulnerability Index 2022, Texas tracts
+  url: "https://svi.cdc.gov/Documents/Data/2022/csv/states/Texas.csv"
+  fields: [FIPS, RPL_THEMES, EP_AGE65, EP_DISABL, EP_NOVEH, EP_POV150]
+tracts:
+  url: "https://www2.census.gov/geo/tiger/GENZ2022/shp/cb_2022_48_tract_500k.zip"
+
+# --- buildings and load ------------------------------------------------------
+buildings:
+  # Microsoft Global ML Building Footprints (2026-02-03 release), ODbL.
+  links: "https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv"
+  match_m: 30                   # facility point to footprint: containing, else nearest within this
+  storey_m: 3.5                 # storeys from footprint height when known
+comstock:
+  # NREL ComStock 2025 Release 3 (AMY2018), Dallas County baseline buildings:
+  # median peak W/sq ft and kWh/sq ft by building type.
+  url: "https://oedi-data-lake.s3.amazonaws.com/nrel-pds-building-stock/end-use-load-profiles-for-us-building-stock/2025/comstock_amy2018_release_3/metadata_and_annual_results/by_state_and_county/full/parquet/state=TX/county=G4801130/TX_G4801130_upgrade0.parquet"
+
+# --- sizing (screening; REopt replaces it when NREL_API_KEY is set) ----------
+sizing:
+  critical_load_fraction: 0.5   # REopt ElectricLoad default (REopt.jl v1.1.0); 1.0 is a sensitivity
+  cap_kw: 2500                  # 16 TAC 25.513(b)(3)(A)(v)
+  outage_hours: 48              # (b)(3)(A)(iv)
+  # PUCT's proposed sizing rule, removed at adoption (vendors now choose):
+  # battery covers 1 h of peak; PV recharges it in 6 h. A starting size only.
+  battery_hours: 1
+  pv_recharge_hours: 6
+  pv_kwh_per_kwdc_day: 3.97     # PVWatts v8 DFW, 1,448 kWh/kWdc/yr (research-dfw-energy-gis)
+  roof_usable: 0.5
+  pv_w_per_sqft: 18.6           # 200 W/m2 module area
+costs:
+  # REopt.jl v1.1.0 defaults (ATB 2025, 2025 dollars)
+  pv_per_kw: {small: 2344, large: 1772}            # small commercial <100 kW, large commercial
+  battery: {kw_small: 676, kwh_small: 560, kw_large: 527, kwh_large: 278, large_from_kw: 400}
+  generator_per_kw: 650         # REopt outage-only generator (diesel basis); gas units cost more. Check
+  grant_per_kw: 500             # 16 TAC 25.513(g)(2), per kW of deliverable capacity
+emissions:
+  # 40 CFR 60 Subpart JJJJ Table 1, emergency SI natural gas engines >= 130 hp:
+  # NOx 2.0 g/hp-hr. An upper bound for new engines; actual units may be lower. Check
+  nox_g_per_hp_hr: 2.0
+  generator_efficiency: 0.95    # shaft to electric
