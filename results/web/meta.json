@@ -11,9 +11,9 @@
     "Senior housing (HUD)": 84
   },
   "in_most_vulnerable_quarter": 508,
-  "priced": 774,
-  "cost_mid_total_musd": 734.0,
-  "grant_max_total_musd_priced": 86.0,
+  "priced": 1772,
+  "cost_mid_total_musd": 1281.0,
+  "grant_max_total_musd_priced": 189.0,
   "sized": 1772,
   "grant_max_total_musd_sized": 189.0,
   "tract_svi_file": "tract_svi_nctcog.json (CDC/ATSDR SVI 2022 percentile x 100, by 2020 tract GEOID)",
@@ -35,9 +35,37 @@
     {
       "kind": "hospital",
       "n": 17,
-      "ratio_p25": 2.35,
+      "ratio_p25": 2.34,
       "ratio_median": 2.63,
       "ratio_p75": 2.77
+    },
+    {
+      "kind": "nursing_home",
+      "n": 15,
+      "ratio_p25": 1.87,
+      "ratio_median": 1.92,
+      "ratio_p75": 1.97
+    },
+    {
+      "kind": "police",
+      "n": 16,
+      "ratio_p25": 1.43,
+      "ratio_median": 1.48,
+      "ratio_p75": 1.81
+    },
+    {
+      "kind": "senior_housing",
+      "n": 12,
+      "ratio_p25": 1.88,
+      "ratio_median": 1.93,
+      "ratio_p75": 1.95
+    },
+    {
+      "kind": "shelter",
+      "n": 12,
+      "ratio_p25": 1.2,
+      "ratio_median": 1.26,
+      "ratio_p75": 1.42
     }
   ],
   "outage_years": "2018-2025",

@@ -2,7 +2,7 @@
 
 Which critical facilities in the 16 North Central Texas (NCTCOG) counties most need backup power, whether they fit the **Texas Backup Power Package Program**, and roughly what a system would be: its size, cost, the most grant it could get, and what its gas generator would emit over a 48-hour outage.
 
-This is tool #4 of the North Texas screening tools. Status: **0.2.0. Costs are screening estimates calibrated against NREL REopt runs for hospitals, dialysis centres and fire/EMS stations; the other kinds are not yet priced.**
+This is tool #4 of the North Texas screening tools. Status: **0.2.0. Costs are screening estimates calibrated against a stratified sample of 119 NREL REopt runs, by facility kind.**
 
 ## The program in brief
 
@@ -85,7 +85,7 @@ All settings and sources are in `config.yaml`, with "Check" marking inputs not y
 | Screening cost at REopt default prices | about $725 million |
 | Most the $500/kW grant could cover | about $189 million |
 | NOx if every generator ran 48 hours | about 21 tons (19.5 in nonattainment counties) |
-| Calibrated cost, the 774 priced hospitals, dialysis centres and fire/EMS stations | about $734 million (midpoint) |
+| Calibrated cost, all 1,772 sized facilities | about $1.28 billion (midpoint; range $1.19–1.39 billion) |
 
 - **Shelters (906) and fire/EMS stations (564) are the most numerous.** Hospitals carry the largest loads.
 - **Outages:** Dallas County has the most outage time, at 9.5 customer-hours per customer per year. Its longest spell with 1%+ of customers out was about 5 days (Winter Storm Uri).
@@ -116,12 +116,16 @@ The first REopt runs (API v3) sized the highest-vulnerability facility of each k
 
 | Kind | Runs | Ratio, 25th / median / 75th |
 |---|---:|---|
-| Hospital | 17 | 2.35 / 2.63 / 2.77 |
+| Hospital | 17 | 2.34 / 2.63 / 2.77 |
+| Nursing home | 15 | 1.87 / 1.92 / 1.97 |
+| Senior housing | 12 | 1.88 / 1.93 / 1.95 |
 | Dialysis | 14 | 1.48 / 1.54 / 1.56 |
+| Police | 16 | 1.43 / 1.48 / 1.81 |
 | Fire/EMS | 17 | 1.42 / 1.47 / 1.52 |
+| Shelter | 12 | 1.20 / 1.26 / 1.42 |
 
-- **Not yet calibrated:** nursing homes, police, shelters and senior housing. Their runs hit NREL's limit of 1,000 calls an hour on 2026-12-07 (polling counts against it) and are being rerun at 4 jobs a minute with retries. Until then they have no dollar figures.
-- **Three small dialysis loads and one nursing home** returned REopt errors and are left out.
+- **16 of the 119 runs timed out** on REopt's server (its 600-second limit), all for small loads of 2–35 kW. They are left out, so the ratios for small facilities rest on larger ones. Senior housing and shelters lost the most (5 each).
+- **Rate limit:** NREL allows 1,000 calls an hour, and polling counts. Eight jobs polling every 45 seconds hit it; `run_reopt.py` now runs 4 jobs, polls every 60 seconds and waits when refused.
 - **Hospitals' ratio is highest** because REopt adds the most solar where loads are largest.
 
 ## Limits
