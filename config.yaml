@@ -4,11 +4,19 @@
 
 state_fips: "48"
 # North Central Texas Council of Governments, 16 counties (county FIPS)
+# The NCTCOG section (the screen itself is statewide)
 counties: {Collin: "085", Dallas: "113", Denton: "121", Ellis: "139", Erath: "143", Hood: "221", Hunt: "231",
            Johnson: "251", Kaufman: "257", Navarro: "349", "Palo Pinto": "363", Parker: "367", Rockwall: "397",
            Somervell: "425", Tarrant: "439", Wise: "497"}
-# DFW ozone nonattainment area, 2008 8-hour standard (severe since 2022-11-07). Check
-ozone_nonattainment: [Collin, Dallas, Denton, Ellis, Johnson, Kaufman, Parker, Rockwall, Tarrant, Wise]
+# Ozone nonattainment counties, either 8-hour standard (EPA Green Book, Texas by
+# county, data current as of 2026-11-30; 40 CFR 81.344). Checked 2026-12-07.
+#   2008 standard, Severe since 2022-11-07: DFW (10 counties) and Houston-Galveston-Brazoria (8)
+#   2015 standard, Serious since 2024-07-22 (89 FR 51829): DFW (9: not Rockwall),
+#     HGB (6: not Liberty, Waller), San Antonio (Bexar); Marginal: El Paso
+#   No reclassification in 2025-2026.
+ozone_nonattainment: [Collin, Dallas, Denton, Ellis, Johnson, Kaufman, Parker, Rockwall, Tarrant, Wise,
+                      Brazoria, Chambers, Fort Bend, Galveston, Harris, Liberty, Montgomery, Waller,
+                      Bexar, El Paso]
 
 # --- facilities --------------------------------------------------------------
 # Each layer: where it comes from, which fields to read (never contact names,
@@ -28,7 +36,8 @@ facilities:
     fields: [cms_certification_number_ccn, provider_name, citytown, countyparish, number_of_certified_beds,
              average_number_of_residents_per_day, ownership_type, latitude, longitude]
     category: "(ii) nursing"
-    comstock: SmallHotel          # proxy: no nursing type in ComStock; 24-h occupied lodging. Check
+    comstock: SmallHotel          # proxy: ComStock models no nursing type (CBECS files nursing homes under
+                                  # lodging; ComStock's CoStar map sends skilled nursing to Outpatient). Checked 2026-12-07
   dialysis:
     source: "CMS Dialysis Facility Listing (data.cms.gov 23ew-n7w9), geocoded by the Census Geocoder"
     cms_id: "23ew-n7w9"
@@ -42,7 +51,8 @@ facilities:
     where: "STATE='TX'"
     fields: [PERMANENT_IDENTIFIER, NAME, CITY, LOADDATE]
     category: "(i) fire station"
-    comstock: SmallOffice         # proxy for public order and safety. Check
+    comstock: SmallOffice         # proxy: no fire/police type in ComStock or the DOE prototypes; stations are
+                                  # staffed around the clock, so load may be understated. Checked 2026-12-07
   police:
     source: "USGS National Structures Dataset, Police Stations"
     url: "https://carto.nationalmap.gov/arcgis/rest/services/structures/MapServer/53"
@@ -57,7 +67,8 @@ facilities:
     fields: [shelter_id, shelter_name, city, county_parish, facility_type, evacuation_capacity,
              post_impact_capacity, generator_onsite, latitude, longitude]
     category: "(iii) storm or homeless shelter"
-    comstock: PrimarySchool       # most NSS shelters are schools and churches. Check
+    comstock: PrimarySchool       # most NSS shelters are schools and churches; school schedules understate a
+                                  # shelter running day and night. Checked 2026-12-07
   wastewater:
     source: "EPA FRS/ICIS-NPDES wastewater treatment plants (POTWs), effective permits"
     url: "https://services.arcgis.com/cJ9YHowT8TU7DUyn/arcgis/rest/services/FRS_Wastewater/FeatureServer/0"
@@ -74,7 +85,8 @@ facilities:
              TOTAL_UNIT_COUNT, TOTAL_ASSISTED_UNIT_COUNT, ELDLY_PRCNT, LAT, LON]
     # Not on the closed list: eligible only if a local governing body designates it, (C)(vi)
     category: "(vi) local designation needed"
-    comstock: SmallHotel          # proxy. Check
+    comstock: SmallHotel          # proxy: MidriseApartment is closer for independent living but ComStock's
+                                  # published stock has none (ResStock covers apartments). Checked 2026-12-07
 
 # --- risk --------------------------------------------------------------------
 eaglei:
@@ -102,14 +114,22 @@ buildings:
   # Microsoft Global ML Building Footprints (2026-02-03 release), ODbL.
   links: "https://minedbuildings.z5.web.core.windows.net/global-buildings/dataset-links.csv"
   match_m: 30                   # facility point to footprint: containing, else nearest within this
+  prefilter_m: 2000             # parse only footprints whose first vertex is this close to a facility
   storey_m: 3.5                 # storeys from footprint height when known
   # Flag footprints far from the typical size only where the ComStock type is
   # a true match, not a proxy (fire, police, shelter, nursing, senior housing)
   size_check_kinds: [hospital, dialysis]
 comstock:
-  # NREL ComStock 2025 Release 3 (AMY2018), Dallas County baseline buildings:
-  # median peak W/sq ft and kWh/sq ft by building type.
-  url: "https://oedi-data-lake.s3.amazonaws.com/nrel-pds-building-stock/end-use-load-profiles-for-us-building-stock/2025/comstock_amy2018_release_3/metadata_and_annual_results/by_state_and_county/full/parquet/state=TX/county=G4801130/TX_G4801130_upgrade0.parquet"
+  # NREL ComStock 2025 Release 3 (AMY2018), baseline buildings of one county per
+  # IECC 2004 climate zone: median peak W/sq ft and kWh/sq ft by building type.
+  # Each county takes its zone's figures (data/raw/tx_county_climate_zone_2004.csv);
+  # a type with fewer than min_n buildings in the zone's county falls back to Dallas.
+  url: "https://oedi-data-lake.s3.amazonaws.com/nrel-pds-building-stock/end-use-load-profiles-for-us-building-stock/2025/comstock_amy2018_release_3/metadata_and_annual_results/by_state_and_county/full/parquet/state=TX/county={g}/TX_{g}_upgrade0.parquet"
+  county_zones: data/raw/tx_county_climate_zone_2004.csv
+  # the most populous county of each zone (by ResStock sample)
+  zone_county: {"2A": "48201", "2B": "48479", "3A": "48113", "3B": "48141", "4B": "48381"}   # Harris, Webb, Dallas, El Paso, Randall
+  fallback_zone: "3A"
+  min_n: 10
 
 # --- sizing (screening; REopt replaces it when NREL_API_KEY is set) ----------
 sizing:
@@ -127,11 +147,17 @@ costs:
   # REopt.jl v1.1.0 defaults (ATB 2025, 2025 dollars)
   pv_per_kw: {small: 2344, large: 1772}            # small commercial <100 kW, large commercial
   battery: {kw_small: 676, kwh_small: 560, kw_large: 527, kwh_large: 278, large_from_kw: 400}
-  generator_per_kw: 650         # REopt outage-only generator (diesel basis); gas units cost more. Check
+  # REopt.jl default for a generator that runs only in outages (800 if it can also run grid-connected),
+  # diesel basis, flat $/kW (src/core/generator.jl, checked 2026-12-07). Natural gas standby units cost
+  # about 25% more (NREL/TP-6A50-72509: $1,000/kW gas vs $800/kW Tier 4 diesel).
+  generator_per_kw: 650
   grant_per_kw: 500             # 16 TAC 25.513(g)(2), per kW of deliverable capacity
 emissions:
-  # 40 CFR 60 Subpart JJJJ Table 1, emergency SI natural gas engines >= 130 hp:
-  # NOx 2.0 g/hp-hr. An upper bound for new engines; actual units may be lower. Check
+  # 40 CFR 60 Subpart JJJJ Table 1, emergency SI natural gas engines >= 130 hp made from 2009:
+  # NOx 2.0 g/hp-hr (checked on eCFR 2026-12-07). The federal ceiling for new engines; certified units
+  # usually test lower. Not a ceiling for 25-130 hp (10 g/hp-hr NOx+HC), engines made before 2009 (no
+  # JJJJ limit) or modified engines (3.0). Diesel emergency engines (Subpart IIII): Tier 3 below 560 kW,
+  # 4.0-4.7 g/kWh NOx+NMHC; Tier 2 above, 6.4 g/kWh. Texas rules (30 TAC 117) not checked.
   nox_g_per_hp_hr: 2.0
   generator_efficiency: 0.95    # shaft to electric
 

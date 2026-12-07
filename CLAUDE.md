@@ -7,7 +7,7 @@ https://github.com/sear-labs/code-standard    canonical - same from any machine
 
 **Archetype A** (batch pipeline). Tool #4 of the North Texas screening tools
 (Jones, via the TES chat, 2026-12-07; "Yes to 4", 2026-12-07): which critical
-facilities in the 16 NCTCOG counties most need backup power, whether they
+facilities in Texas (NCTCOG as a section) most need backup power, whether they
 would qualify for the Texas Backup Power Package Program, what size and cost,
 and what their generators would emit in ozone season. Website demo to be
 planned with the "Website erickjonesphd.com" chat once results exist.
@@ -49,6 +49,17 @@ planned with the "Website erickjonesphd.com" chat once results exist.
   DFW v1 priority score is the cautionary example; same rule as tool #5).
 - Size with NREL REopt (do not write a new optimiser). Until NREL_API_KEY is
   set, sizes are screening estimates and labelled so.
+- **Statewide, with an NCTCOG section** (Jones, relayed by the TES chat,
+  2026-12-07; same pattern as tool #5). results/tables/ is Texas,
+  results/tables/nctcog/ the section; meta.json stays NCTCOG because the
+  demo reads it, meta_texas.json is Texas. REopt ratios come from the NCTCOG
+  sample and are applied statewide, labelled so. Building loads use one
+  ComStock county per climate zone. Any change must leave the NCTCOG
+  facility table identical unless the change is meant to move it.
+- EAGLE-I over-reports customers out in about half of Texas counties: readings
+  are capped at the county's modelled customers and flagged
+  (`reported_over_customers`). Do not treat Big Bend county outage figures as
+  real.
 
 **Four-axes answers (standard Part 2c):** actively developed, one writer
 for now, not in a syncing folder, published to `sear-labs` (public since 2026-12-07, Jones: "push the tools public"; full history checked first).

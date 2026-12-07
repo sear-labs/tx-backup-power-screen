@@ -1,0 +1,34 @@
+{
+  "area": "NCTCOG (16 counties)",
+  "facilities": 2487,
+  "by_kind": {
+    "shelter": 906,
+    "fire_ems": 564,
+    "nursing_home": 262,
+    "police": 218,
+    "hospital": 181,
+    "dialysis": 155,
+    "wastewater": 117,
+    "senior_housing": 84
+  },
+  "in_high_svi_tracts": 508,
+  "sized": 1772,
+  "total_critical_mw": 377.0,
+  "total_cost_musd": 724.6,
+  "total_grant_max_musd": 188.5,
+  "nox_tons_if_all_run_48h": 20.6,
+  "nox_tons_in_nonattainment_counties": 19.5,
+  "sized_with_size_check_flag": 52,
+  "dialysis_not_geocoded_tx": 104,
+  "outage_years": [
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "note": "Need ranking (by tract SVI, a within-Texas percentile) is this screen's, for outreach. PUCT reviews applications first come, first served. Sizes are screening estimates; REopt calibrates the costs."
+}

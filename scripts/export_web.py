@@ -1,13 +1,17 @@
 """Web export for the demo: python scripts/export_web.py (after run_all.py,
 and after run_reopt.py for cost ranges).
 
-Writes results/web/facilities_nctcog.json (one record per facility, plain
-fields) and results/web/meta.json (headline numbers, calibration, sources).
+Writes, for Texas and for the NCTCOG section:
+results/web/facilities_{texas,nctcog}.json (one record per facility, plain
+fields), tract_svi_{texas,nctcog}.json, and meta_texas.json / meta.json
+(NCTCOG; the name the demo already reads): headline numbers, calibration,
+sources and an as-of line.
 
 Costs: the screening cost is scaled by the REopt/screening cost ratio of the
 REopt sample for that facility kind. The range is the ratio's 25th-75th
 percentile; the midpoint is the median. Kinds with fewer than 5 REopt
-results get no dollar figures.
+results get no dollar figures. The REopt sample is NCTCOG facilities; the
+same ratios are applied statewide (meta says so).
 """
 from __future__ import annotations
 
@@ -49,9 +53,13 @@ def calibration(min_n: int = 5) -> pd.DataFrame:
     return c[c.n >= min_n]
 
 
-def main() -> None:
-    t = pd.read_csv(T / "facilities.csv", dtype={"tract": str})
-    cal = calibration()
+AS_OF = ("Facility lists retrieved 7 December 2026 (hospitals: HIFLD, data to April 2024); outages 2018-2025 "
+         "(ORNL EAGLE-I); social vulnerability CDC/ATSDR SVI 2022; costs NREL REopt (ATB 2025 dollars).")
+
+
+def export(folder: Path, suffix: str, meta_name: str, area: str, county_fips: set | None, cal: pd.DataFrame,
+           cfg: dict) -> None:
+    t = pd.read_csv(folder / "facilities.csv", dtype={"tract": str})
     t = t.merge(cal, on="kind", how="left")
     for q, col in (("ratio_p25", "cost_low_usd"), ("ratio_median", "cost_mid_usd"), ("ratio_p75", "cost_high_usd")):
         t[col] = (t.cost_usd * t[q]).round(-3)
@@ -69,6 +77,8 @@ def main() -> None:
             "hazard_rating": r.nri_risk_rating if isinstance(r.nri_risk_rating, str) else None,
             "county_outage_hours_per_year": round(r.customer_hours_out_per_customer_yr, 1),
             "county_longest_outage_hours": round(r.longest_spell_hours),
+            # EAGLE-I reported more customers out than the county has at some point; readings capped
+            "county_outage_data_capped": bool(r.reported_over_customers),
             "critical_load_kw": None if pd.isna(r.critical_kw) else int(round(r.critical_kw)),
             # the matched building is far from this kind's typical size (hospitals and dialysis only)
             "size_note": None if not isinstance(r.size_check, str) else f"Building {r.size_check}; size uncertain",
@@ -82,15 +92,17 @@ def main() -> None:
 
     OUT.mkdir(parents=True, exist_ok=True)
     recs = [rec(r) for _, r in t.iterrows()]
-    (OUT / "facilities_nctcog.json").write_text(json.dumps(recs, separators=(",", ":"), allow_nan=False))
-    cfg = yaml.safe_load(open(ROOT / "config.yaml"))
+    fac = OUT / f"facilities_{suffix}.json"
+    fac.write_text(json.dumps(recs, separators=(",", ":"), allow_nan=False))
     svi = sources.svi_tracts(cfg["svi"])
-    svi = svi[svi.FIPS.str[2:5].isin(cfg["counties"].values()) & (svi.RPL_THEMES >= 0)]
-    (OUT / "tract_svi_nctcog.json").write_text(json.dumps(
+    svi = svi[(svi.RPL_THEMES >= 0) & (svi.FIPS.str[2:5].isin(county_fips) if county_fips else True)]
+    (OUT / f"tract_svi_{suffix}.json").write_text(json.dumps(
         {f: round(100 * v, 1) for f, v in zip(svi.FIPS, svi.RPL_THEMES)}, separators=(",", ":"), allow_nan=False))
-    s = json.loads((T / "summary.json").read_text())
+    s = json.loads((folder / "summary.json").read_text())
     priced = t[t.cost_mid_usd.notna()]
     meta = {
+        "area": area,
+        "as_of": AS_OF,
         "facilities": s["facilities"], "by_kind": {LABEL[k]: v for k, v in s["by_kind"].items()},
         "in_most_vulnerable_quarter": s["in_high_svi_tracts"],
         "priced": int(len(priced)),
@@ -99,19 +111,29 @@ def main() -> None:
         # the $500/kW cap needs only a critical load, so it is shown wherever a load is estimated
         "sized": int(t.critical_kw.notna().sum()),
         "grant_max_total_musd_sized": round(float(t.grant_max_usd.sum() / 1e6), 0),
-        "tract_svi_file": "tract_svi_nctcog.json (CDC/ATSDR SVI 2022 percentile x 100, by 2020 tract GEOID)",
+        "tract_svi_file": f"tract_svi_{suffix}.json (CDC/ATSDR SVI 2022 within-Texas percentile x 100, by 2020 tract "
+                          "GEOID)",
         "calibration": cal.round(2).to_dict("records"),
+        "calibration_scope": "REopt runs on a sample of NCTCOG facilities; the same cost ratios are applied statewide",
+        "building_loads": "NREL ComStock, one county per IECC climate zone (Harris, Webb, Dallas, El Paso, Randall)",
         "outage_years": "2018-2025",
         "sources": ["HIFLD hospitals (Penn State PASDA mirror)", "CMS nursing homes and dialysis", "USGS National Structures",
                     "FEMA National Shelter System", "EPA FRS wastewater", "HUD assisted multifamily",
                     "ORNL EAGLE-I outages", "FEMA National Risk Index", "CDC/ATSDR SVI 2022",
                     "Microsoft building footprints (ODbL)", "NREL ComStock and REopt"],
     }
-    (OUT / "meta.json").write_text(json.dumps(meta, indent=2, allow_nan=False))
-    print(json.dumps({k: meta[k] for k in ("facilities", "in_most_vulnerable_quarter", "sized", "priced",
-                                           "cost_mid_total_musd", "grant_max_total_musd_priced",
-                                           "grant_max_total_musd_sized")}),
-          (OUT / "facilities_nctcog.json").stat().st_size // 1024, "KB")
+    (OUT / meta_name).write_text(json.dumps(meta, indent=2, allow_nan=False))
+    print(area, json.dumps({k: meta[k] for k in ("facilities", "in_most_vulnerable_quarter", "sized", "priced",
+                                                 "cost_mid_total_musd", "grant_max_total_musd_priced",
+                                                 "grant_max_total_musd_sized")}), fac.stat().st_size // 1024, "KB")
+
+
+def main() -> None:
+    cfg = yaml.safe_load(open(ROOT / "config.yaml"))
+    cal = calibration()
+    export(T, "texas", "meta_texas.json", "Texas (254 counties)", None, cal, cfg)
+    export(T / "nctcog", "nctcog", "meta.json", f"NCTCOG ({len(cfg['counties'])} counties)",
+           set(cfg["counties"].values()), cal, cfg)
 
 
 if __name__ == "__main__":

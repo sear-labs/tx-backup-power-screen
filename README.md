@@ -1,8 +1,8 @@
 # tx-backup-power-screen
 
-Which critical facilities in the 16 North Central Texas (NCTCOG) counties most need backup power, whether they fit the **Texas Backup Power Package Program**, and roughly what a system would be: its size, cost, the most grant it could get, and what its gas generator would emit over a 48-hour outage.
+Which critical facilities in Texas most need backup power (all 254 counties, with a section for the 16 North Central Texas (NCTCOG) counties), whether they fit the **Texas Backup Power Package Program**, and roughly what a system would be: its size, cost, the most grant it could get, and what its gas generator would emit over a 48-hour outage.
 
-This is tool #4 of the North Texas screening tools. Status: **0.2.0. Costs are screening estimates calibrated against a stratified sample of 119 NREL REopt runs, by facility kind.**
+This is tool #4 of the North Texas screening tools. Status: **0.3.0 (statewide, 2026-12-07). Costs are screening estimates calibrated against a stratified sample of 119 NREL REopt runs on NCTCOG facilities, by facility kind; the same ratios are applied statewide.**
 
 ## The program in brief
 
@@ -28,30 +28,30 @@ These points come from 16 TAC §25.513, adopted 2026-05-07, and Utilities Code �
     python scripts/run_reopt.py       # stratified REopt sample (NREL_API_KEY; 1,000 calls an hour)
     python scripts/export_web.py      # results/web/ for the demo, with calibrated cost ranges
 
-All settings and sources are in `config.yaml`, with "Check" marking inputs not yet confirmed.
+All settings and sources are in `config.yaml`. The inputs once marked "Check" (ozone counties, NOx limit, generator cost, ComStock stand-ins) were checked against primary sources on 2026-12-07; the comments there give each source and caveat.
 
 ## What it reports
 
-`results/tables/` (committed deliberately, standard Part 1 rule 5):
-- **`facilities.csv`:** one row per facility (2,487), sorted by the Social Vulnerability Index of its tract. Columns:
+`results/tables/` for Texas and `results/tables/nctcog/` for the NCTCOG section (committed deliberately, standard Part 1 rule 5):
+- **`facilities.csv`:** one row per facility (12,211 in Texas, 2,487 in NCTCOG), sorted by the Social Vulnerability Index of its tract. Columns:
   - kind and program category;
   - size hint (beds, dialysis stations, units, shelter capacity);
   - tract social vulnerability, share 65+, disabled, no vehicle;
   - FEMA National Risk Index (overall, heat wave, winter weather, ice storm, tornado);
   - county outage history;
-  - footprint, floor area and estimated critical load;
+  - footprint, floor area, climate zone and estimated critical load;
   - generator, battery and PV sizes, cost, maximum grant and the loan for the rest;
   - outage energy and 48-hour NOx.
 - **`county_outages.csv`:** per county, 2018–2025:
   - customer-hours out per customer per year;
   - hours per year with 1%+ of customers out for 8 hours or more;
   - longest such spell;
-  - worst share out at once.
+  - worst share out at once (capped at 1; `reported_over_customers` marks counties where EAGLE-I reported more customers out than the county has).
 - **`by_kind.csv`**, **`summary.json`:** totals.
 
-`results/figures/facility_map_nctcog.png` maps the facilities over tract social vulnerability.
+`results/figures/facility_map_texas.png` and `facility_map_nctcog.png` map the facilities over tract social vulnerability.
 
-`results/tables/reopt_sample.csv`: the REopt calibration sample. `results/web/`: `facilities_nctcog.json` (one plain record per facility, with the cost range), `meta.json` (totals, calibration, sources) and `tract_svi_nctcog.json` (tract SVI for shading).
+`results/tables/reopt_sample.csv`: the REopt calibration sample (NCTCOG facilities). `results/web/`: `facilities_texas.json` and `facilities_nctcog.json` (one plain record per facility, with the cost range), `meta_texas.json` and `meta.json` (NCTCOG; totals, calibration, sources, an as-of line) and `tract_svi_texas.json` / `tract_svi_nctcog.json` (tract SVI for shading).
 
 ## Method
 
@@ -63,31 +63,35 @@ All settings and sources are in `config.yaml`, with "Check" marking inputs not y
   - Wastewater plants: EPA FRS/ICIS, effective POTW permits.
   - Senior housing: HUD assisted multifamily, elderly or Section 202. It is not on the program's list and needs local designation.
 - **Load:** each facility point takes the Microsoft building footprint that contains it, or the nearest within 30 m. Floor area is the footprint times storeys, from the footprint height.
-  - Peak load is floor area × the median peak W/sq ft of NREL ComStock 2025 R3 buildings of the matching type in Dallas County.
-  - Nursing homes, fire, police, shelters and senior housing use proxy types.
+  - Peak load is floor area × the median peak W/sq ft of NREL ComStock 2025 R3 buildings of the matching type in one county per IECC 2004 climate zone: Harris (2A), Webb (2B), Dallas (3A), El Paso (3B), Randall (4B). Each county takes its zone (`data/raw/tx_county_climate_zone_2004.csv`, the modal zone of ResStock 2025 R1 dwellings; Loving County, which has none, takes its neighbours' 3B). A type with fewer than 10 buildings in a zone's county uses Dallas: hospitals in 2B and 4B. All 16 NCTCOG counties are 3A, so their figures are as before.
+  - Nursing homes, fire, police, shelters and senior housing use stand-in types, because ComStock and the DOE prototype buildings have none of their own. Nursing homes and senior housing use SmallHotel (CBECS counts nursing homes as lodging; ComStock's CoStar mapping would use Outpatient for skilled nursing). Fire and police use SmallOffice, though stations are staffed around the clock. Shelters use PrimarySchool, whose schedule understates a shelter open day and night.
+  - Areas are measured in UTM zone 14N; at the far west and east of Texas they read up to about 1.2% high.
   - Critical load is 50% of peak (REopt's default), capped at 2.5 MW.
 - **Sizes:** these are starting sizes, not designs. The generator carries the critical load. The battery covers one hour of it. PV recharges the battery in six hours, limited by the roof. That rule was in PUCT's proposed rule and removed at adoption, so vendors now choose.
-  - Costs are REopt.jl v1.1.0 defaults (ATB 2025). The generator cost is REopt's outage-only generator, which is diesel-based; gas units cost more.
-- **Emissions:** the generator covers 48 hours of critical load less the day's PV, at the federal limit for new emergency gas engines (40 CFR 60 JJJJ: 2.0 g NOx per hp-hr). That is an upper bound. Ten of the 16 counties are in the DFW ozone nonattainment area.
+  - Costs are REopt.jl v1.1.0 defaults (ATB 2025). The generator cost, $650/kW, is REopt's default for a generator that runs only in outages, on a diesel basis. Natural gas standby units cost about 25% more (NREL/TP-6A50-72509: $1,000/kW against $800/kW for Tier 4 diesel).
+- **Emissions:** the generator covers 48 hours of critical load less the day's PV (at the DFW solar yield statewide), at the federal limit for new emergency gas engines of 130 hp or more made from 2009 (40 CFR 60 JJJJ Table 1: 2.0 g NOx per hp-hr). Certified engines usually test lower. It is not a ceiling for smaller engines (25–130 hp: 10 g NOx+HC), engines made before 2009 or modified engines (3.0 g). Texas's own rules (30 TAC 117) were not checked.
+- **Ozone nonattainment:** 20 counties (EPA Green Book, current to 2026-11-30; 40 CFR 81.344). Under the 2008 standard, Severe since 2022-11-07: Dallas-Fort Worth (10 counties) and Houston-Galveston-Brazoria (8). Under the 2015 standard, Serious since 2024-07-22: DFW (9; not Rockwall), HGB (6; not Liberty or Waller) and San Antonio (Bexar); Marginal: El Paso. Ten of the 16 NCTCOG counties are in the DFW area.
 - **Risk:**
-  - outage history: ORNL EAGLE-I county data, 15-minute, 2018–2025 (Brelsford et al. 2024);
+  - outage history: ORNL EAGLE-I county data, 15-minute, 2018–2025 (Brelsford et al. 2024). In 113 of 254 counties EAGLE-I reports, at some point, more customers out than its modelled customers for the county (Brazoria in Uri: 318,242 against 144,164). Each reading is capped at the county's customers and the county is flagged. The worst are small Big Bend counties (Jeff Davis reported 54 times its customers), whose outage figures should not be trusted. No NCTCOG county exceeds 60%;
   - FEMA National Risk Index v1.20, by tract;
   - CDC/ATSDR SVI 2022, by tract.
 
 ## First results
 
-| | NCTCOG (16 counties) |
-|---|---:|
-| Critical facilities found | 2,487 |
-| In the most vulnerable quarter of tracts | 508 |
-| With a screening size | 1,772 |
-| Their critical load | 377 MW |
-| Screening cost at REopt default prices | about $725 million |
-| Most the $500/kW grant could cover | about $189 million |
-| NOx if every generator ran 48 hours | about 21 tons (19.5 in nonattainment counties) |
-| Calibrated cost, all 1,772 sized facilities | about $1.28 billion (midpoint; range $1.19–1.39 billion) |
+| | Texas (254 counties) | NCTCOG (16 counties) |
+|---|---:|---:|
+| Critical facilities found | 12,211 | 2,487 |
+| In the most vulnerable quarter of tracts (within Texas) | 3,180 | 508 |
+| With a screening size | 8,534 | 1,772 |
+| Their critical load | 1,321 MW | 377 MW |
+| Screening cost at REopt default prices | about $2.56 billion | about $725 million |
+| Most the $500/kW grant could cover | about $661 million | about $189 million |
+| NOx if every generator ran 48 hours | about 75 tons (44 in nonattainment counties) | about 21 tons (19.5 in nonattainment counties) |
+| Calibrated cost, all sized facilities | about $4.77 billion (midpoint; range $4.41–5.17 billion) | about $1.28 billion (midpoint; range $1.19–1.39 billion) |
 
-- **Shelters (906) and fire/EMS stations (564) are the most numerous.** Hospitals carry the largest loads.
+Texas totals use the NCTCOG REopt ratios. Wastewater plants (1,277 in Texas) have no size yet.
+
+- **Shelters (3,656 in Texas, 906 in NCTCOG) and fire/EMS stations (2,960; 564) are the most numerous.** Hospitals carry the largest loads.
 - **Outages:** Dallas County has the most outage time, at 9.5 customer-hours per customer per year. Its longest spell with 1%+ of customers out was about 5 days (Winter Storm Uri).
 
 ## REopt pilot
@@ -131,7 +135,8 @@ The first REopt runs (API v3) sized the highest-vulnerability facility of each k
 ## Limits
 
 - **One record dropped by hand** (`exclude` in `config.yaml`): HIFLD lists Texas Vista Medical Center, a San Antonio hospital that closed in 2023, as open, with its point in Dallas.
-- **Footprint matching is approximate.** 52 hospitals and dialysis centres matched a footprint far from their type's typical size, such as a clinic inside a hospital or mall; they are flagged in `size_check`. Proxy types make sizes for nursing homes, police, fire, shelters and senior housing rougher.
+- **REopt calibration is NCTCOG's.** No REopt runs were made outside NCTCOG; other regions' solar, prices and loads differ, so Texas cost ranges are less certain than NCTCOG's.
+- **Footprint matching is approximate.** 221 hospitals and dialysis centres in Texas (52 in NCTCOG) matched a footprint far from their type's typical size, such as a clinic inside a hospital or mall; they are flagged in `size_check`. Proxy types make sizes for nursing homes, police, fire, shelters and senior housing rougher.
 - **No size for wastewater plants yet:** their load depends on plant flow, not floor area.
 - **Not covered yet:** drinking-water plants, cooling centres, urgent care and public health departments. No public dataset with locations was found.
 - **Existing generators** are known only where FEMA's shelter data records them.

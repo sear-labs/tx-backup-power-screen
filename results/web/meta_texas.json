@@ -1,0 +1,89 @@
+{
+  "area": "Texas (254 counties)",
+  "as_of": "Facility lists retrieved 7 December 2026 (hospitals: HIFLD, data to April 2024); outages 2018-2025 (ORNL EAGLE-I); social vulnerability CDC/ATSDR SVI 2022; costs NREL REopt (ATB 2025 dollars).",
+  "facilities": 12211,
+  "by_kind": {
+    "Emergency shelter": 3656,
+    "Fire or EMS station": 2960,
+    "Police station": 1288,
+    "Wastewater plant": 1277,
+    "Nursing home": 1177,
+    "Hospital": 809,
+    "Dialysis center": 640,
+    "Senior housing (HUD)": 404
+  },
+  "in_most_vulnerable_quarter": 3180,
+  "priced": 8534,
+  "cost_mid_total_musd": 4769.0,
+  "grant_max_total_musd_priced": 661.0,
+  "sized": 8534,
+  "grant_max_total_musd_sized": 661.0,
+  "tract_svi_file": "tract_svi_texas.json (CDC/ATSDR SVI 2022 within-Texas percentile x 100, by 2020 tract GEOID)",
+  "calibration": [
+    {
+      "kind": "dialysis",
+      "n": 14,
+      "ratio_p25": 1.48,
+      "ratio_median": 1.54,
+      "ratio_p75": 1.56
+    },
+    {
+      "kind": "fire_ems",
+      "n": 17,
+      "ratio_p25": 1.42,
+      "ratio_median": 1.47,
+      "ratio_p75": 1.52
+    },
+    {
+      "kind": "hospital",
+      "n": 17,
+      "ratio_p25": 2.34,
+      "ratio_median": 2.63,
+      "ratio_p75": 2.77
+    },
+    {
+      "kind": "nursing_home",
+      "n": 15,
+      "ratio_p25": 1.87,
+      "ratio_median": 1.92,
+      "ratio_p75": 1.97
+    },
+    {
+      "kind": "police",
+      "n": 16,
+      "ratio_p25": 1.43,
+      "ratio_median": 1.48,
+      "ratio_p75": 1.81
+    },
+    {
+      "kind": "senior_housing",
+      "n": 12,
+      "ratio_p25": 1.88,
+      "ratio_median": 1.93,
+      "ratio_p75": 1.95
+    },
+    {
+      "kind": "shelter",
+      "n": 12,
+      "ratio_p25": 1.2,
+      "ratio_median": 1.26,
+      "ratio_p75": 1.42
+    }
+  ],
+  "calibration_scope": "REopt runs on a sample of NCTCOG facilities; the same cost ratios are applied statewide",
+  "building_loads": "NREL ComStock, one county per IECC climate zone (Harris, Webb, Dallas, El Paso, Randall)",
+  "outage_years": "2018-2025",
+  "sources": [
+    "HIFLD hospitals (Penn State PASDA mirror)",
+    "CMS nursing homes and dialysis",
+    "USGS National Structures",
+    "FEMA National Shelter System",
+    "EPA FRS wastewater",
+    "HUD assisted multifamily",
+    "ORNL EAGLE-I outages",
+    "FEMA National Risk Index",
+    "CDC/ATSDR SVI 2022",
+    "Microsoft building footprints (ODbL)",
+    "NREL ComStock and REopt"
+  ]
+}

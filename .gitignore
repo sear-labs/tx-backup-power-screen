@@ -24,6 +24,8 @@ data/raw/*
 data/interim/*
 data/processed/*
 !data/**/.gitkeep
+# small, public, derived once; see README
+!data/raw/tx_county_climate_zone_2004.csv
 
 # --- generated results: tables and figures under results/ are committed
 # deliberately (standard Part 1 rule 5); the cache is not -----------------

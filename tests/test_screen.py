@@ -43,3 +43,13 @@ def test_unify_drops_terminated_wastewater_and_reads_no_contacts():
 
 def test_quadkey():
     assert sources._quadkey(-96.8, 32.78, 9) == "023112330"   # downtown Dallas
+
+
+def test_county_outages_caps_readings_above_customers():
+    t = pd.date_range("2021-02-15", periods=4, freq="15min")
+    o = pd.DataFrame({"fips_code": "48039", "run_start_time": t, "customers_out": [50, 300, 300, 0]})
+    c = pd.DataFrame({"fips_code": ["48039"], "customers": [100]})
+    r = screen.county_outages(o, c, long_hours=0.25).iloc[0]
+    assert r.max_share_out == 1.0 and r.max_share_reported == 3.0 and r.reported_over_customers
+    # capped: (50 + 100 + 100) customer-quarter-hours / 100 customers, one year
+    assert abs(r.customer_hours_out_per_customer_yr - 250 * 0.25 / 100) < 1e-9

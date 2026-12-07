@@ -16,7 +16,7 @@ from tx_backup_power_screen import reopt  # noqa: E402
 
 cfg = yaml.safe_load(open(ROOT / "config.yaml"))
 r = cfg["reopt"]
-t = pd.read_csv(ROOT / "results" / "tables" / "facilities.csv", dtype={"tract": str})
+t = pd.read_csv(ROOT / "results" / "tables" / "nctcog" / "facilities.csv", dtype={"tract": str})   # the REopt sample is NCTCOG
 fac = t[t.critical_kw.notna() & t.size_check.isna() & t.svi_percentile.notna()].copy()
 fac["q"] = fac.groupby("kind").critical_kw.transform(lambda s: pd.qcut(s.rank(method="first"), 4, labels=False))
 per_q = max(1, r["sample_per_kind"] // 4)

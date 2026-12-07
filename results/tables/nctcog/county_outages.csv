@@ -1,0 +1,17 @@
+fips_code,customer_hours_out_per_customer_yr,max_share_out,long_spell_hours_yr,longest_spell_hours,max_share_reported,reported_over_customers,county
+48085,5.38,0.345,39.219,81.25,0.345,False,Collin
+48113,9.521,0.408,68.625,122.0,0.408,False,Dallas
+48121,4.58,0.376,28.281,97.25,0.376,False,Denton
+48139,7.788,0.312,74.406,97.25,0.312,False,Ellis
+48143,7.322,0.364,36.844,123.25,0.364,False,Erath
+48221,4.443,0.436,18.062,79.5,0.436,False,Hood
+48231,6.645,0.338,54.938,84.75,0.338,False,Hunt
+48251,5.729,0.311,33.188,79.5,0.311,False,Johnson
+48257,5.943,0.582,35.562,100.0,0.582,False,Kaufman
+48349,3.878,0.242,29.219,62.25,0.242,False,Navarro
+48363,11.27,0.571,54.219,79.5,0.571,False,Palo Pinto
+48367,6.865,0.426,37.219,92.25,0.426,False,Parker
+48397,4.534,0.415,27.094,87.0,0.415,False,Rockwall
+48425,7.544,0.602,25.531,79.5,0.602,False,Somervell
+48439,5.45,0.353,36.406,79.5,0.353,False,Tarrant
+48497,7.282,0.391,48.031,92.25,0.391,False,Wise

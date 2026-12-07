@@ -6,7 +6,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 
-METRIC_CRS = "EPSG:32614"      # UTM 14N covers the NCTCOG counties
+METRIC_CRS = "EPSG:32614"      # UTM 14N; at the far west and east of Texas, areas read up to ~1.2% high
 
 
 # --- inventory ---------------------------------------------------------------
@@ -60,10 +60,18 @@ def place(f: pd.DataFrame, tracts: gpd.GeoDataFrame, counties: dict) -> gpd.GeoD
 def county_outages(o: pd.DataFrame, customers: pd.DataFrame, long_hours: float) -> pd.DataFrame:
     """Per county, over the years given: customer-hours out per customer per
     year (a SAIDI-like average), the worst share of customers out at once,
-    and hours per year with 1%+ of customers out in spells of long_hours+."""
+    and hours per year with 1%+ of customers out in spells of long_hours+.
+
+    EAGLE-I sometimes reports more customers out than a county has (e.g.
+    Brazoria in Uri: 318,242 against 144,164 modelled customers), so each
+    reading is capped at the county's customers; `reported_over_customers`
+    marks counties where that happened, and `max_share_reported` keeps the
+    uncapped peak."""
     o = o.merge(customers, on="fips_code", how="inner")
     o = o.sort_values(["fips_code", "run_start_time"])
     years = o.run_start_time.dt.year.nunique()
+    raw = (o.customers_out / o.customers).groupby(o.fips_code).max()
+    o["customers_out"] = o.customers_out.clip(upper=o.customers)
     o["share"] = o.customers_out / o.customers
     rows = []
     for fips, g in o.groupby("fips_code"):
@@ -78,6 +86,8 @@ def county_outages(o: pd.DataFrame, customers: pd.DataFrame, long_hours: float) 
             "max_share_out": float(g.share.max()),
             "long_spell_hours_yr": float(lengths[lengths >= long_hours].sum() / years),
             "longest_spell_hours": float(lengths.max()) if len(lengths) else 0.0,
+            "max_share_reported": float(raw[fips]),
+            "reported_over_customers": bool(raw[fips] > 1),
         })
     return pd.DataFrame(rows)
 

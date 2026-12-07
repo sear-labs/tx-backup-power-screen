@@ -6,10 +6,12 @@ from __future__ import annotations
 import io
 import json
 import math
-
+import os
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 import requests
 
@@ -155,11 +157,14 @@ def svi_tracts(spec: dict) -> pd.DataFrame:
 def tract_shapes(spec: dict) -> gpd.GeoDataFrame:
     path = _download(spec["url"], CACHE / Path(spec["url"]).name)
     g = gpd.read_file(f"zip://{path}")
-    return g[["GEOID", "COUNTYFP", "geometry"]]
+    g["county"] = g.NAMELSADCO.str.replace(" County", "", regex=False)
+    return g[["GEOID", "COUNTYFP", "county", "geometry"]]
 
 
-def comstock_buildings(spec: dict) -> pd.DataFrame:
-    path = _download(spec["url"], CACHE / "comstock" / Path(spec["url"]).name)
+def comstock_buildings(spec: dict, county_fips: str) -> pd.DataFrame:
+    """ComStock baseline buildings of one county (5-digit FIPS)."""
+    url = spec["url"].format(g=f"G{county_fips[:2]}0{county_fips[2:]}0")
+    path = _download(url, CACHE / "comstock" / Path(url).name)
     return pd.read_parquet(path, columns=["weight", "in.sqft..ft2", "in.comstock_building_type",
                                           "out.electricity.total.peak_demand..kw",
                                           "out.electricity.total.energy_consumption..kwh"])
@@ -180,21 +185,40 @@ def building_tiles(spec: dict, points: gpd.GeoDataFrame) -> list[str]:
     return links[links.QuadKey.isin(qk)].Url.tolist()
 
 
-def footprints_near(spec: dict, points: gpd.GeoDataFrame, metric_crs: str) -> gpd.GeoDataFrame:
-    """Footprints within match_m of any point, from the covering tiles."""
-    out = CACHE / "buildings" / "near_facilities.parquet"
+_FIRST_VERTEX = r'"coordinates":\s*\[\[\[\s*(-?[\d.]+),\s*(-?[\d.]+)'
+
+
+def _tile_near(path: str, xy: np.ndarray, metric_crs: str, match_m: float, prefilter_m: float) -> gpd.GeoDataFrame:
+    """Footprints in one tile within match_m of any point (xy in metric_crs).
+    Only lines whose first vertex lies within prefilter_m of a point are
+    parsed; a building wider than prefilter_m is the only thing that could slip."""
+    lines = pd.read_csv(path, header=None, sep="\t", compression="gzip")[0]
+    v = lines.str.extract(_FIRST_VERTEX).astype(float)
+    first = gpd.GeoSeries(gpd.points_from_xy(v[0], v[1]), crs=4326).to_crs(metric_crs)
+    pts = gpd.GeoSeries(gpd.points_from_xy(xy[:, 0], xy[:, 1]), crs=metric_crs)
+    cand = np.unique(pts.buffer(prefilter_m).sindex.query(first, predicate="intersects")[0])
+    if not len(cand):
+        return gpd.GeoDataFrame(geometry=[], crs=metric_crs)
+    g = gpd.GeoDataFrame.from_features([json.loads(x) for x in lines.iloc[cand]], crs=4326).to_crs(metric_crs)
+    hit = np.unique(pts.buffer(match_m + 5).sindex.query(g.geometry, predicate="intersects")[0])
+    return g.iloc[hit]
+
+
+def footprints_near(spec: dict, points: gpd.GeoDataFrame, metric_crs: str, name: str) -> gpd.GeoDataFrame:
+    """Footprints within match_m of any point, from the covering tiles
+    (parsed in parallel). Cached per area name."""
+    out = CACHE / "buildings" / f"near_facilities_{name}.parquet"
     if out.exists():
         return gpd.read_parquet(out)
     pts = points.to_crs(metric_crs)
-    zone = gpd.GeoDataFrame(geometry=pts.buffer(spec["match_m"] + 5), crs=metric_crs)
-    keep = []
+    xy = np.column_stack([pts.geometry.x, pts.geometry.y])
+    paths = []
     for url in building_tiles(spec, points):
-        path = _download(url, CACHE / "buildings" / f"{url.split('quadkey=')[1].split('/')[0]}.csv.gz")
-        feats = [json.loads(line) for line in pd.read_csv(path, header=None, sep="\t", compression="gzip")[0]]
-        g = gpd.GeoDataFrame.from_features(feats, crs=4326).to_crs(metric_crs)
-        keep.append(gpd.sjoin(g, zone, predicate="intersects", how="inner").drop(columns="index_right")
-                    .drop_duplicates(subset="geometry"))
-    b = pd.concat(keep, ignore_index=True)
+        paths.append(str(_download(url, CACHE / "buildings" / f"{url.split('quadkey=')[1].split('/')[0]}.csv.gz")))
+    with ProcessPoolExecutor(min(8, os.cpu_count() or 1)) as ex:
+        keep = list(ex.map(_tile_near, paths, [xy] * len(paths), [metric_crs] * len(paths),
+                           [spec["match_m"]] * len(paths), [spec["prefilter_m"]] * len(paths)))
+    b = pd.concat([k for k in keep if len(k)], ignore_index=True).drop_duplicates(subset="geometry")
     b = gpd.GeoDataFrame(b[[c for c in ("height", "confidence") if c in b] + ["geometry"]], crs=metric_crs)
     out.parent.mkdir(parents=True, exist_ok=True)
     b.to_parquet(out)

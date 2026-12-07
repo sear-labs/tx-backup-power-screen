@@ -1,4 +1,6 @@
 {
+  "area": "NCTCOG (16 counties)",
+  "as_of": "Facility lists retrieved 7 December 2026 (hospitals: HIFLD, data to April 2024); outages 2018-2025 (ORNL EAGLE-I); social vulnerability CDC/ATSDR SVI 2022; costs NREL REopt (ATB 2025 dollars).",
   "facilities": 2487,
   "by_kind": {
     "Emergency shelter": 906,
@@ -16,7 +18,7 @@
   "grant_max_total_musd_priced": 189.0,
   "sized": 1772,
   "grant_max_total_musd_sized": 189.0,
-  "tract_svi_file": "tract_svi_nctcog.json (CDC/ATSDR SVI 2022 percentile x 100, by 2020 tract GEOID)",
+  "tract_svi_file": "tract_svi_nctcog.json (CDC/ATSDR SVI 2022 within-Texas percentile x 100, by 2020 tract GEOID)",
   "calibration": [
     {
       "kind": "dialysis",
@@ -68,6 +70,8 @@
       "ratio_p75": 1.42
     }
   ],
+  "calibration_scope": "REopt runs on a sample of NCTCOG facilities; the same cost ratios are applied statewide",
+  "building_loads": "NREL ComStock, one county per IECC climate zone (Harris, Webb, Dallas, El Paso, Randall)",
   "outage_years": "2018-2025",
   "sources": [
     "HIFLD hospitals (Penn State PASDA mirror)",
