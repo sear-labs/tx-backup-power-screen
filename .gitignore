@@ -1,0 +1,40 @@
+# Rename to .gitignore and commit BEFORE anything else.
+# Then verify, don't assume: git check-ignore -v <each secret file>
+# Source: https://github.com/sear-labs/code-standard (gitignore-starter)
+
+# --- credentials: the one mistake that cannot be undone -----------------
+.env
+.env.*
+*.lic
+gamslice.txt
+gamslice*.txt
+*license.dat
+*licence.dat
+WLSKeyinfo*
+*.pem
+*.key
+*_key*
+*_secret*
+*credentials*
+*token*
+service-account*.json
+
+# --- data: keep raw out unless it is small, public and immutable --------
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# --- generated results: tables and figures under results/ are committed
+# deliberately (standard Part 1 rule 5); the cache is not -----------------
+
+# --- python / tooling -----------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+.ipynb_checkpoints/
