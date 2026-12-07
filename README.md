@@ -85,13 +85,33 @@ All settings and sources are in `config.yaml`, with "Check" marking inputs not y
 - **Shelters (906) and fire/EMS stations (564) are the most numerous.** Hospitals carry the largest loads.
 - **Outages:** Dallas County has the most outage time, at 9.5 customer-hours per customer per year. Its longest spell with 1%+ of customers out was about 5 days (Winter Storm Uri).
 
+## REopt pilot
+
+`python scripts/run_reopt.py` sizes the highest-vulnerability facility of each kind with NREL REopt (API v3). The results are in `results/tables/reopt_pilot.csv`.
+- **Outages:** each system must carry critical load through three 48-hour outages: a winter morning start as in Uri, a summer night and a summer evening peak.
+- **Starting mix:** PV and battery start at the screening sizes; REopt sizes the generator and adds whatever is economic.
+- **Price:** electricity at EIA's 2025 Texas commercial average, 8.56¢/kWh.
+
+| Kind | Screening generator / PV / battery | REopt generator / PV / battery | Cost, screening → REopt |
+|---|---|---|---|
+| Hospital | 179 kW / 30 kW / 179 kWh | 64 kW / 391 kW / 179 kWh | $0.41M → $0.96M |
+| Nursing home | 182 / 30 / 182 | 89 / 281 / 182 | $0.41M → $0.78M |
+| Police | 225 / 38 / 225 | 34 / 329 / 225 | $0.51M → $0.88M |
+| Shelter | 274 / 46 / 274 | none / 294 / 274 | $0.62M → $0.88M |
+| Fire/EMS | 49 / 8 / 49 | 10 / 37 / 49 | $0.11M → $0.15M |
+| Dialysis | 49 / 8 / 49 | 8 / 39 / 49 | $0.11M → $0.16M |
+
+- **REopt builds much more solar than the screening rule,** because solar pays for itself at Texas commercial prices with the federal tax credit (REopt defaults). It then needs a smaller generator.
+- **Totals are about 1.4–2.3 times the screening cost,** mostly that solar. So the screening totals above are a floor.
+- **Unserved load:** REopt reports none in any of the three outages for five of the six. The shelter's run returned no outage output and no generator, so it needs checking before anyone relies on it. Its school-type load is low at night.
+
 ## Limits
 
 - **Footprint matching is approximate.** 53 hospitals and dialysis centres matched a footprint far from their type's typical size, such as a clinic inside a hospital or mall; they are flagged in `size_check`. Proxy types make sizes for nursing homes, police, fire, shelters and senior housing rougher.
 - **No size for wastewater plants yet:** their load depends on plant flow, not floor area.
 - **Not covered yet:** drinking-water plants, cooling centres, urgent care and public health departments. No public dataset with locations was found.
 - **Existing generators** are known only where FEMA's shelter data records them.
-- **REopt sizing** needs an NREL API key (`NREL_API_KEY`).
+- **REopt has sized only the pilot set so far.** Running all 1,773 facilities takes about 1,800 API jobs, against a limit of 1,000 calls an hour.
 
 ## Licence
 

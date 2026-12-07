@@ -103,7 +103,7 @@ def main() -> None:
             "RISK_SCORE", "RISK_RATNG", "HWAV_RISKS", "WNTW_RISKS", "ISTM_RISKS", "TRND_RISKS",
             "customer_hours_out_per_customer_yr", "long_spell_hours_yr", "longest_spell_hours", "max_share_out",
             "ozone_nonattainment", "roof_sqft", "storeys", "floor_sqft", "footprint_distance_m", "size_check", "comstock",
-            "peak_kw", "critical_kw", "generator_kw", "battery_kw", "battery_kwh", "pv_kw", "cost_usd",
+            "peak_kw", "annual_kwh", "critical_kw", "generator_kw", "battery_kw", "battery_kwh", "pv_kw", "cost_usd",
             "grant_max_usd", "loan_need_usd", "outage_kwh", "generator_kwh_48h", "nox_kg_48h", "source"]
     t = pd.DataFrame(g[cols]).rename(columns={"RPL_THEMES": "svi_percentile", "EP_AGE65": "pct_age65",
                                               "EP_DISABL": "pct_disabled", "EP_NOVEH": "pct_no_vehicle",

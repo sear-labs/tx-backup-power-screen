@@ -1,0 +1,8 @@
+facility_id,kind,name,county,svi_percentile,critical_kw,generator_kw,pv_kw,battery_kw,battery_kwh,cost_usd,reopt_status,reopt_pv_kw,reopt_battery_kw,reopt_battery_kwh,reopt_generator_kw,reopt_capital_cost_usd,reopt_npv_usd,reopt_messages
+hospital:0058775235,hospital,Kpc Promise Hospital Of Dallas,Dallas,1.0,179.4,179.4,29.9,179.4,179.4,408475.2,optimal,390.9,179.4,179.4,64.4,956212.8,-144504.3,
+shelter:360113,shelter,Catholic Charities Of Dallas,Dallas,1.0,273.8,273.8,45.6,273.8,273.8,623391.9,optimal,293.6,273.8,273.8,,879733.2,-300597.5,
+nursing_home:676293,nursing_home,Forest Park Nursing & Rehabilitation,Dallas,1.0,181.9,181.9,30.3,181.9,181.9,414112.1,optimal,281.0,181.9,181.9,88.6,780334.6,-205128.2,
+police:cdf50cae-5d8b-4f4f-9bc8-76949fc91dfe,police,Dallas Police Department - Northwest Division,Dallas,1.0,224.8,224.8,37.5,224.8,224.8,511892.6,optimal,329.0,224.8,224.8,34.3,883196.9,-243936.4,
+dialysis:672505,dialysis,Fmc Of Forest Park,Dallas,1.0,48.7,48.7,8.1,48.7,48.7,110868.9,optimal,38.7,48.7,48.7,8.4,156302.0,-67410.4,
+fire_ems:b812de28-b6d9-4034-8c7a-1e6465c1e4c4,fire_ems,Dallas Fire And Rescue Station 36,Dallas,1.0,48.6,48.6,8.1,48.6,48.6,110622.9,optimal,36.9,48.6,48.6,10.2,153160.1,-72005.2,
+senior_housing:800112211,senior_housing,Mabel Meshack White Manor,Dallas,1.0,1.5,1.5,0.3,1.5,1.5,3491.8,optimal,0.3,1.5,1.5,0.8,3391.3,-2923.4,

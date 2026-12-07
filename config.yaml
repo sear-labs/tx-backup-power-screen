@@ -131,3 +131,12 @@ emissions:
   # NOx 2.0 g/hp-hr. An upper bound for new engines; actual units may be lower. Check
   nox_g_per_hp_hr: 2.0
   generator_efficiency: 0.95    # shaft to electric
+
+reopt:
+  # NREL REopt API v3 (developer.nlr.gov), key in NREL_API_KEY
+  energy_rate: 0.0856           # EIA 2025 Texas commercial average price, $/kWh (demand charges folded in)
+  # 48-hour outages that must all be met (REopt multiple-outage mode with
+  # Site.min_resil_time_steps): Feb 15 06:00 (winter morning, as in Uri),
+  # Jul 15 20:00 (summer night), Aug 1 17:00 (summer evening peak). Hourly steps.
+  outage_start_time_steps: [1087, 4701, 5106]
+  pilot_per_kind: 1             # highest-SVI sized facility of each kind, no size_check flag
