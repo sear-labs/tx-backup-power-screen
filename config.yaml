@@ -170,6 +170,7 @@ reopt:
   # Site.min_resil_time_steps): Feb 15 06:00 (winter morning, as in Uri),
   # Jul 15 20:00 (summer night), Aug 1 17:00 (summer evening peak). Hourly steps.
   outage_start_time_steps: [1087, 4701, 5106]
+  statewide_kinds: [dialysis, fire_ems, hospital, nursing_home, police, senior_housing, shelter]   # the 7 calibrated kinds
   sample_per_kind: 16           # 4 per size quartile per kind, plus the highest-SVI facility
   seed: 7
   poll_s: 60                    # REopt allows 1,000 calls an hour (polls included): 4 jobs x 60 polls/h = 240
