@@ -41,13 +41,17 @@ LABEL = {"hospital": "Hospital", "nursing_home": "Nursing home", "dialysis": "Di
 QUALIFIES = {"(vi) local designation needed": "Only if the city or county designates it"}
 
 
-def calibration(min_n: int = 5) -> pd.DataFrame:
+def calibration(cfg: dict, min_n: int = 5) -> pd.DataFrame:
     p = T / "reopt_sample.csv"
     if not p.exists():
         return pd.DataFrame(columns=["kind", "n", "ratio_p25", "ratio_median", "ratio_p75"])
     s = pd.read_csv(p)
     s = s[s.reopt_status.eq("optimal") & s.reopt_capital_cost_usd.notna() & (s.cost_usd > 0)]
-    s["ratio"] = s.reopt_capital_cost_usd / s.cost_usd
+    # the sample ran at an older generator price: reprice both its REopt generators (REopt's sizes held: an
+    # upper bound, since REopt could only pick a cheaper mix at the new price) and its screening generators
+    gen_delta = cfg["costs"]["generator_per_kw"] - cfg["reopt"]["generator_per_kw_in_sample"]
+    reopt = s.reopt_capital_cost_usd + gen_delta * s.reopt_generator_kw.fillna(0)
+    s["ratio"] = reopt / (s.cost_usd + gen_delta * s.generator_kw.fillna(0))
     c = s.groupby("kind").ratio.agg(n="size", ratio_p25=lambda x: x.quantile(.25), ratio_median="median",
                                     ratio_p75=lambda x: x.quantile(.75)).reset_index()
     return c[c.n >= min_n]
@@ -55,6 +59,12 @@ def calibration(min_n: int = 5) -> pd.DataFrame:
 
 AS_OF = ("Facility lists retrieved 7 December 2026 (hospitals: HIFLD, data to April 2024); outages 2018-2025 "
          "(ORNL EAGLE-I); social vulnerability CDC/ATSDR SVI 2022; costs NREL REopt (ATB 2025 dollars).")
+
+GENERATOR_COST = ("Natural gas generator at $812.50/kW: REopt's $650/kW diesel default scaled by NREL's gas/diesel "
+                  "ratio ($1,000 vs $800/kW; Ericson & Olis, NREL/TP-6A50-72509, March 2019, "
+                  "https://docs.nlr.gov/docs/fy19osti/72509.pdf). NOx at the federal limit for new emergency gas "
+                  "engines of 130 hp or more (2.0 g/hp-hr, 40 CFR 60 Subpart JJJJ); most screened units are smaller, where "
+                  "the limit is looser (10 g/hp-hr NOx+HC), so NOx may be understated for them.")
 
 
 def export(folder: Path, suffix: str, meta_name: str, area: str, county_fips: set | None, cal: pd.DataFrame,
@@ -115,6 +125,7 @@ def export(folder: Path, suffix: str, meta_name: str, area: str, county_fips: se
                           "GEOID)",
         "calibration": cal.round(2).to_dict("records"),
         "calibration_scope": "REopt runs on a sample of NCTCOG facilities; the same cost ratios are applied statewide",
+        "generator_cost": GENERATOR_COST,
         "building_loads": "NREL ComStock, one county per IECC climate zone (Harris, Webb, Dallas, El Paso, Randall)",
         "outage_years": "2018-2025",
         "sources": ["HIFLD hospitals (Penn State PASDA mirror)", "CMS nursing homes and dialysis", "USGS National Structures",
@@ -130,7 +141,7 @@ def export(folder: Path, suffix: str, meta_name: str, area: str, county_fips: se
 
 def main() -> None:
     cfg = yaml.safe_load(open(ROOT / "config.yaml"))
-    cal = calibration()
+    cal = calibration(cfg)
     export(T, "texas", "meta_texas.json", "Texas (254 counties)", None, cal, cfg)
     export(T / "nctcog", "nctcog", "meta.json", f"NCTCOG ({len(cfg['counties'])} counties)",
            set(cfg["counties"].values()), cal, cfg)

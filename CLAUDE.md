@@ -60,6 +60,12 @@ planned with the "Website erickjonesphd.com" chat once results exist.
   are capped at the county's modelled customers and flagged
   (`reported_over_customers`). Do not treat Big Bend county outage figures as
   real.
+- **Generators are priced as natural gas** (Jones, relayed by the TES chat,
+  2026-12-08): $812.50/kW, REopt's $650/kW diesel default x NREL's
+  gas/diesel ratio (1,000/800, NREL/TP-6A50-72509). The REopt sample ran at
+  $650/kW (`reopt.generator_per_kw_in_sample`); calibration reprices it with
+  REopt's sizes held rather than re-running REopt. Re-run REopt only if the
+  generator share of its capital cost (about 4%) stops being small.
 
 **Four-axes answers (standard Part 2c):** actively developed, one writer
 for now, not in a syncing folder, published to `sear-labs` (public since 2026-12-07, Jones: "push the tools public"; full history checked first).

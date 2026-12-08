@@ -94,8 +94,8 @@ def county_outages(o: pd.DataFrame, customers: pd.DataFrame, long_hours: float) 
 
 # --- buildings and load ------------------------------------------------------
 def match_footprints(g: gpd.GeoDataFrame, b: gpd.GeoDataFrame, match_m: float, storey_m: float) -> gpd.GeoDataFrame:
-    """Footprint containing each facility point, else the nearest within
-    match_m. Floor area = footprint x storeys (from height when known, else 1)."""
+    """Footprint containing each facility point (the larger of overlapping
+    ones), else the nearest within match_m. Floor area = footprint x storeys (from height when known, else 1)."""
     p = g.to_crs(METRIC_CRS)
     b = b.to_crs(METRIC_CRS).reset_index(drop=True)
     b["roof_sqft"] = b.area * 10.7639
@@ -103,7 +103,10 @@ def match_footprints(g: gpd.GeoDataFrame, b: gpd.GeoDataFrame, match_m: float, s
     b["storeys"] = np.where(h > 0, np.maximum(1, np.round(h / storey_m)), 1)
     j = gpd.sjoin_nearest(p, b[["roof_sqft", "storeys", "geometry"]], how="left", max_distance=match_m,
                           distance_col="footprint_distance_m")
-    j = j.sort_values("footprint_distance_m").loc[lambda x: ~x.index.duplicated()].sort_index()
+    # a point inside overlapping footprints ties at distance 0: the larger wins, with a stable sort, so
+    # repeated runs pick the same one (an unstable sort moved 8 Texas facilities between runs, 2026-12-08)
+    j = (j.sort_values(["footprint_distance_m", "roof_sqft"], ascending=[True, False], kind="stable")
+         .loc[lambda x: ~x.index.duplicated()].sort_index())
     j["floor_sqft"] = j.roof_sqft * j.storeys
     return j.drop(columns="index_right").to_crs(g.crs)
 

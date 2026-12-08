@@ -147,10 +147,12 @@ costs:
   # REopt.jl v1.1.0 defaults (ATB 2025, 2025 dollars)
   pv_per_kw: {small: 2344, large: 1772}            # small commercial <100 kW, large commercial
   battery: {kw_small: 676, kwh_small: 560, kw_large: 527, kwh_large: 278, large_from_kw: 400}
-  # REopt.jl default for a generator that runs only in outages (800 if it can also run grid-connected),
-  # diesel basis, flat $/kW (src/core/generator.jl, checked 2026-12-07). Natural gas standby units cost
-  # about 25% more (NREL/TP-6A50-72509: $1,000/kW gas vs $800/kW Tier 4 diesel).
-  generator_per_kw: 650
+  # Natural gas generator (Jones, 2026-12-08: the program wants gas, not diesel). REopt.jl's default for a
+  # generator that runs only in outages is $650/kW on a diesel basis (src/core/generator.jl, checked
+  # 2026-12-07). Scaled by NREL's gas/diesel ratio, $1,000/kW gas against $800/kW Tier 4 diesel (Ericson &
+  # Olis, "A Comparison of Fuel Choice for Backup Generators", NREL/TP-6A50-72509, March 2019, p. 29 and
+  # Table 7, https://docs.nlr.gov/docs/fy19osti/72509.pdf): 650 x 1000/800 = 812.5.
+  generator_per_kw: 812.5
   grant_per_kw: 500             # 16 TAC 25.513(g)(2), per kW of deliverable capacity
 emissions:
   # 40 CFR 60 Subpart JJJJ Table 1, emergency SI natural gas engines >= 130 hp made from 2009:
@@ -171,4 +173,7 @@ reopt:
   sample_per_kind: 16           # 4 per size quartile per kind, plus the highest-SVI facility
   seed: 7
   poll_s: 60                    # REopt allows 1,000 calls an hour (polls included): 4 jobs x 60 polls/h = 240
+  # The REopt sample was run at the diesel $650/kW. Calibration reprices its generators at
+  # costs.generator_per_kw with REopt's sizes held (generators are about 4% of REopt's capital cost there).
+  generator_per_kw_in_sample: 650
   parallel: 4                   # 8 jobs at 45 s hit the limit on 2026-12-07; failed submits now wait and retry

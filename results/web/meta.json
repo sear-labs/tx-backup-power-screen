@@ -14,7 +14,7 @@
   },
   "in_most_vulnerable_quarter": 508,
   "priced": 1772,
-  "cost_mid_total_musd": 1281.0,
+  "cost_mid_total_musd": 1302.0,
   "grant_max_total_musd_priced": 189.0,
   "sized": 1772,
   "grant_max_total_musd_sized": 189.0,
@@ -23,54 +23,55 @@
     {
       "kind": "dialysis",
       "n": 14,
-      "ratio_p25": 1.48,
-      "ratio_median": 1.54,
-      "ratio_p75": 1.56
+      "ratio_p25": 1.39,
+      "ratio_median": 1.45,
+      "ratio_p75": 1.47
     },
     {
       "kind": "fire_ems",
       "n": 17,
-      "ratio_p25": 1.42,
-      "ratio_median": 1.47,
-      "ratio_p75": 1.52
+      "ratio_p25": 1.34,
+      "ratio_median": 1.38,
+      "ratio_p75": 1.43
     },
     {
       "kind": "hospital",
       "n": 17,
-      "ratio_p25": 2.34,
-      "ratio_median": 2.63,
-      "ratio_p75": 2.77
+      "ratio_p25": 2.21,
+      "ratio_median": 2.44,
+      "ratio_p75": 2.55
     },
     {
       "kind": "nursing_home",
       "n": 15,
-      "ratio_p25": 1.87,
-      "ratio_median": 1.92,
-      "ratio_p75": 1.97
+      "ratio_p25": 1.78,
+      "ratio_median": 1.83,
+      "ratio_p75": 1.87
     },
     {
       "kind": "police",
       "n": 16,
-      "ratio_p25": 1.43,
-      "ratio_median": 1.48,
-      "ratio_p75": 1.81
+      "ratio_p25": 1.35,
+      "ratio_median": 1.39,
+      "ratio_p75": 1.7
     },
     {
       "kind": "senior_housing",
       "n": 12,
-      "ratio_p25": 1.88,
-      "ratio_median": 1.93,
-      "ratio_p75": 1.95
+      "ratio_p25": 1.79,
+      "ratio_median": 1.83,
+      "ratio_p75": 1.85
     },
     {
       "kind": "shelter",
       "n": 12,
-      "ratio_p25": 1.2,
-      "ratio_median": 1.26,
-      "ratio_p75": 1.42
+      "ratio_p25": 1.13,
+      "ratio_median": 1.19,
+      "ratio_p75": 1.33
     }
   ],
   "calibration_scope": "REopt runs on a sample of NCTCOG facilities; the same cost ratios are applied statewide",
+  "generator_cost": "Natural gas generator at $812.50/kW: REopt's $650/kW diesel default scaled by NREL's gas/diesel ratio ($1,000 vs $800/kW; Ericson & Olis, NREL/TP-6A50-72509, March 2019, https://docs.nlr.gov/docs/fy19osti/72509.pdf). NOx at the federal limit for new emergency gas engines of 130 hp or more (2.0 g/hp-hr, 40 CFR 60 Subpart JJJJ); most screened units are smaller, where the limit is looser (10 g/hp-hr NOx+HC), so NOx may be understated for them.",
   "building_loads": "NREL ComStock, one county per IECC climate zone (Harris, Webb, Dallas, El Paso, Randall)",
   "outage_years": "2018-2025",
   "sources": [

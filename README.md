@@ -2,7 +2,7 @@
 
 Which critical facilities in Texas most need backup power (all 254 counties, with a section for the 16 North Central Texas (NCTCOG) counties), whether they fit the **Texas Backup Power Package Program**, and roughly what a system would be: its size, cost, the most grant it could get, and what its gas generator would emit over a 48-hour outage.
 
-This is tool #4 of the North Texas screening tools. Status: **0.3.0 (statewide, 2026-12-07). Costs are screening estimates calibrated against a stratified sample of 119 NREL REopt runs on NCTCOG facilities, by facility kind; the same ratios are applied statewide.**
+This is tool #4 of the North Texas screening tools. Status: **0.3.1 (statewide, 2026-12-07; gas generator cost, 2026-12-08). Costs are screening estimates calibrated against a stratified sample of 119 NREL REopt runs on NCTCOG facilities, by facility kind; the same ratios are applied statewide.**
 
 ## The program in brief
 
@@ -68,8 +68,8 @@ All settings and sources are in `config.yaml`. The inputs once marked "Check" (o
   - Areas are measured in UTM zone 14N; at the far west and east of Texas they read up to about 1.2% high.
   - Critical load is 50% of peak (REopt's default), capped at 2.5 MW.
 - **Sizes:** these are starting sizes, not designs. The generator carries the critical load. The battery covers one hour of it. PV recharges the battery in six hours, limited by the roof. That rule was in PUCT's proposed rule and removed at adoption, so vendors now choose.
-  - Costs are REopt.jl v1.1.0 defaults (ATB 2025). The generator cost, $650/kW, is REopt's default for a generator that runs only in outages, on a diesel basis. Natural gas standby units cost about 25% more (NREL/TP-6A50-72509: $1,000/kW against $800/kW for Tier 4 diesel).
-- **Emissions:** the generator covers 48 hours of critical load less the day's PV (at the DFW solar yield statewide), at the federal limit for new emergency gas engines of 130 hp or more made from 2009 (40 CFR 60 JJJJ Table 1: 2.0 g NOx per hp-hr). Certified engines usually test lower. It is not a ceiling for smaller engines (25–130 hp: 10 g NOx+HC), engines made before 2009 or modified engines (3.0 g). Texas's own rules (30 TAC 117) were not checked.
+  - Costs are REopt.jl v1.1.0 defaults (ATB 2025). The generator is natural gas at $812.50/kW: REopt's default for a generator that runs only in outages ($650/kW, diesel basis) scaled by NREL's gas/diesel ratio, $1,000/kW against $800/kW for Tier 4 diesel (Ericson and Olis, *A Comparison of Fuel Choice for Backup Generators*, NREL/TP-6A50-72509, March 2019, p. 29 and Table 7, https://docs.nlr.gov/docs/fy19osti/72509.pdf). The REopt sample was run at $650/kW; calibration reprices its generators at the gas price with REopt's sizes held. Generators are about 4% of REopt's capital cost in the sample, so a re-run would change little, and holding the sizes gives an upper bound (REopt could only pick a cheaper mix).
+- **Emissions:** the generator covers 48 hours of critical load less the day's PV (at the DFW solar yield statewide), at the federal limit for new emergency gas engines of 130 hp or more made from 2009 (40 CFR 60 JJJJ Table 1: 2.0 g NOx per hp-hr). Certified engines usually test lower. It is not a ceiling for smaller engines (25–130 hp: 10 g NOx+HC), engines made before 2009 or modified engines (3.0 g). Most screened generators are under 130 hp (about 92 kW electric): 73% statewide, 63% in NCTCOG. For those the federal limit is the looser 10 g NOx+HC per hp-hr, so the NOx figures may understate them. Texas's own rules (30 TAC 117) were not checked.
 - **Ozone nonattainment:** 20 counties (EPA Green Book, current to 2026-11-30; 40 CFR 81.344). Under the 2008 standard, Severe since 2022-11-07: Dallas-Fort Worth (10 counties) and Houston-Galveston-Brazoria (8). Under the 2015 standard, Serious since 2024-07-22: DFW (9; not Rockwall), HGB (6; not Liberty or Waller) and San Antonio (Bexar); Marginal: El Paso. Ten of the 16 NCTCOG counties are in the DFW area.
 - **Risk:**
   - outage history: ORNL EAGLE-I county data, 15-minute, 2018–2025 (Brelsford et al. 2024). In 113 of 254 counties EAGLE-I reports, at some point, more customers out than its modelled customers for the county (Brazoria in Uri: 318,242 against 144,164). Each reading is capped at the county's customers and the county is flagged. The worst are small Big Bend counties (Jeff Davis reported 54 times its customers), whose outage figures should not be trusted. No NCTCOG county exceeds 60%;
@@ -84,10 +84,10 @@ All settings and sources are in `config.yaml`. The inputs once marked "Check" (o
 | In the most vulnerable quarter of tracts (within Texas) | 3,180 | 508 |
 | With a screening size | 8,534 | 1,772 |
 | Their critical load | 1,321 MW | 377 MW |
-| Screening cost at REopt default prices | about $2.56 billion | about $725 million |
+| Screening cost (REopt default prices, gas generator) | about $2.78 billion | about $786 million |
 | Most the $500/kW grant could cover | about $661 million | about $189 million |
 | NOx if every generator ran 48 hours | about 75 tons (44 in nonattainment counties) | about 21 tons (19.5 in nonattainment counties) |
-| Calibrated cost, all sized facilities | about $4.77 billion (midpoint; range $4.41–5.17 billion) | about $1.28 billion (midpoint; range $1.19–1.39 billion) |
+| Calibrated cost, all sized facilities | about $4.84 billion (midpoint; range $4.51–5.22 billion) | about $1.30 billion (midpoint; range $1.22–1.41 billion) |
 
 Texas totals use the NCTCOG REopt ratios. Wastewater plants (1,277 in Texas) have no size yet.
 
