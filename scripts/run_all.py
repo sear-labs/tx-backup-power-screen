@@ -111,7 +111,8 @@ def write_area(g: gpd.GeoDataFrame, co: pd.DataFrame, tracts: gpd.GeoDataFrame, 
                folder: Path, fig: Path) -> dict:
     t = pd.DataFrame(g[COLS]).rename(columns=RENAME)
     folder.mkdir(parents=True, exist_ok=True)
-    t.round(3).to_csv(folder / "facilities.csv", index=False)
+    # SVI keeps CDC's 4 decimals: rounded to 3, tracts at 0.7495-0.7499 would read as the top quarter
+    t.round(3).assign(svi_percentile=t.svi_percentile.round(4)).to_csv(folder / "facilities.csv", index=False)
     co.round(3).to_csv(folder / "county_outages.csv", index=False)
     sized = t[t.critical_kw.notna()]
     k = t.groupby("kind").agg(facilities=("facility_id", "count"),
