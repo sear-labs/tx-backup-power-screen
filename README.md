@@ -150,3 +150,8 @@ MIT. Data:
 - FEMA NRI and CDC SVI: public.
 - NREL ComStock: CC BY 4.0.
 - Microsoft building footprints: ODbL. Floor areas derived from them carry that licence.
+
+## Contributions
+
+Jones: Conceptualization, Methodology, Software, Formal analysis, Data curation, Validation, Writing – original draft, Supervision, Project administration.
+AI tools: Claude Opus 5.5 (Anthropic) — wrote the code, gathered and checked the data sources, ran the analysis and drafted the documentation; directed and reviewed by Jones.

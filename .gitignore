@@ -18,6 +18,13 @@ WLSKeyinfo*
 *credentials*
 *token*
 service-account*.json
+# Two patterns above also hide files that must be committed (code-standard gitignore-starter,
+# 2026-12-12; checked with git check-ignore -v):
+#   *token*  hides tokenizer.py and tokenizer.json, which are source and model files.
+#   .env.*   hides .env.example, the committed list of which variables exist.
+# .env, api_token.txt and the like stay ignored.
+!*tokeniz*
+!.env.example
 
 # --- data: keep raw out unless it is small, public and immutable --------
 data/raw/*
