@@ -153,5 +153,5 @@ MIT. Data:
 
 ## Contributions
 
-Jones: Conceptualization, Methodology, Software, Formal analysis, Data curation, Validation, Writing – original draft, Supervision, Project administration.
+Jones: Conceptualization, Methodology, Software, Formal analysis, Data curation, Validation, Resources, Visualization, Writing – original draft, Writing – review & editing, Supervision, Project administration.
 AI tools: Claude Opus 5.5 (Anthropic) — wrote the code, gathered and checked the data sources, ran the analysis and drafted the documentation; directed and reviewed by Jones.

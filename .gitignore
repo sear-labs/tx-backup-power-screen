@@ -20,10 +20,14 @@ WLSKeyinfo*
 service-account*.json
 # Two patterns above also hide files that must be committed (code-standard gitignore-starter,
 # 2026-12-12; checked with git check-ignore -v):
-#   *token*  hides tokenizer.py and tokenizer.json, which are source and model files.
+#   *token*  hides tokenizer.py, tokenizer.json and special_tokens_map.json, which are source and
+#            model files. The exceptions name them exactly, so tokenizer_secret.key stays hidden.
 #   .env.*   hides .env.example, the committed list of which variables exist.
 # .env, api_token.txt and the like stay ignored.
-!*tokeniz*
+!tokenizer*.py
+!tokenizer*.json
+!tokenizer.model
+!special_tokens_map.json
 !.env.example
 
 # --- data: keep raw out unless it is small, public and immutable --------
@@ -47,3 +51,6 @@ __pycache__/
 build/
 dist/
 .ipynb_checkpoints/
+
+# --- session notes: an instruction to a chat, not writing (Part 0) -------
+KICKOFF.md
