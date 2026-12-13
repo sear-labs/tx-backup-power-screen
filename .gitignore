@@ -54,3 +54,41 @@ dist/
 
 # --- session notes: an instruction to a chat, not writing (Part 0) -------
 KICKOFF.md
+
+# --- personal exports: never versioned, never published ------------------
+Social Media/
+takeout*/
+*Takeout*
+facebook-*/
+instagram-*/
+mydata~*.zip
+Basic_LinkedInDataExport*
+
+# --- from the gitignore-starter (code standard), 2026-12-12 --------------
+venv/
+
+# models and large artifacts
+*.ckpt
+*.pt
+*.pth
+*.h5
+*.onnx
+
+# solver / tool noise
+*.log
+*.lp
+*.mps
+*.sol
+*.ilp
+
+# editor backups
+*.bak
+*.orig
+*~
+
+# os / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
