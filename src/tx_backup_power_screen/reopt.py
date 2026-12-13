@@ -66,7 +66,9 @@ def run(post: dict, cache: Path, poll_s: int = 10, timeout_s: int = 1800) -> dic
         status = res.get("status", "")
         if status.lower() not in ("optimizing...", "optimizing", ""):
             cache.parent.mkdir(parents=True, exist_ok=True)
-            cache.write_text(json.dumps(res))
+            # Only an optimal result is reused; a failure (REopt's solver timeout, server down) is kept
+            # beside it for the record and tried again on the next run.
+            (cache if status == "optimal" else cache.with_suffix(".error.json")).write_text(json.dumps(res))
             return res
     raise TimeoutError(f"REopt job {uuid} still running after {timeout_s}s")
 
@@ -84,4 +86,11 @@ def summarise(res: dict) -> dict:
             "reopt_generator_kw": g("Generator", "size_kw"),
             "reopt_capital_cost_usd": g("Financial", "initial_capital_costs"),
             "reopt_npv_usd": g("Financial", "npv"),
-            "reopt_messages": "; ".join(str(m) for m in (res.get("messages") or {}).get("errors", []))[:300]}
+            "reopt_messages": _errors(res)[:300]}
+
+
+def _errors(res: dict) -> str:
+    """REopt's error text: v3 returns messages.error as one string, older runs messages.errors as a list."""
+    m = res.get("messages") or {}
+    e = m.get("errors") or m.get("error") or []
+    return "; ".join(str(x) for x in ([e] if isinstance(e, str) else e))
