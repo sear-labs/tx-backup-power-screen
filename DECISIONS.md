@@ -13,3 +13,4 @@ decided.
 2026-12-07 — Repository made public — reason not recorded — Jones
 2026-12-08 — Generators priced as natural gas at $812.50/kW: REopt's $650/kW diesel default × NREL's gas/diesel ratio 1,000/800 (NREL/TP-6A50-72509); the $650 REopt sample is repriced with REopt's sizes held — the program bars diesel — Jones
 2026-12-08 — Run a statewide REopt sample for the climate zones outside NCTCOG (407 facilities; commit f23ee43); the NCTCOG ratios stay in use until its results are folded in — reason not recorded — Jones
+2026-12-13 — Project type: PI-led; Jones is first author — the tools are the PI's idea, carried through by the PI with AI tools — Jones
