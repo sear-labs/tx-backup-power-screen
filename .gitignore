@@ -18,6 +18,19 @@ WLSKeyinfo*
 *credentials*
 *token*
 service-account*.json
+# Two patterns above also hide files that must be committed (found 2026-12-12 while
+# building a student LLM template; checked with git check-ignore -v):
+#   *token*  hides tokenizer.py, tokenizer.json and special_tokens_map.json, which are source and
+#            model files. The exceptions are exact filenames, not globs: the last matching
+#            pattern wins, so a glob like !tokenizer*.json would un-ignore tokenizer_secret.json.
+#   .env.*   hides .env.example, the committed list of which variables exist.
+# .env, api_token.txt and the like stay ignored.
+!tokenizer.py
+!tokenizer.json
+!tokenizer_config.json
+!tokenizer.model
+!special_tokens_map.json
+!.env.example
 
 # --- data: keep raw out unless it is small, public and immutable --------
 data/raw/*
@@ -40,3 +53,44 @@ __pycache__/
 build/
 dist/
 .ipynb_checkpoints/
+
+# --- session notes: an instruction to a chat, not writing (Part 0) -------
+KICKOFF.md
+
+# --- personal exports: never versioned, never published ------------------
+Social Media/
+takeout*/
+*Takeout*
+facebook-*/
+instagram-*/
+mydata~*.zip
+Basic_LinkedInDataExport*
+
+# --- from the gitignore-starter (code standard), 2026-12-12 --------------
+venv/
+
+# models and large artifacts
+*.ckpt
+*.pt
+*.pth
+*.h5
+*.onnx
+
+# solver / tool noise
+*.log
+*.lp
+*.mps
+*.sol
+*.ilp
+
+# editor backups
+*.bak
+*.orig
+*~
+
+# os / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
