@@ -18,14 +18,16 @@ WLSKeyinfo*
 *credentials*
 *token*
 service-account*.json
-# Two patterns above also hide files that must be committed (code-standard gitignore-starter,
-# 2026-12-12; checked with git check-ignore -v):
+# Two patterns above also hide files that must be committed (found 2026-12-12 while
+# building a student LLM template; checked with git check-ignore -v):
 #   *token*  hides tokenizer.py, tokenizer.json and special_tokens_map.json, which are source and
-#            model files. The exceptions name them exactly, so tokenizer_secret.key stays hidden.
+#            model files. The exceptions are exact filenames, not globs: the last matching
+#            pattern wins, so a glob like !tokenizer*.json would un-ignore tokenizer_secret.json.
 #   .env.*   hides .env.example, the committed list of which variables exist.
 # .env, api_token.txt and the like stay ignored.
-!tokenizer*.py
-!tokenizer*.json
+!tokenizer.py
+!tokenizer.json
+!tokenizer_config.json
 !tokenizer.model
 !special_tokens_map.json
 !.env.example
