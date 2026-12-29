@@ -2,7 +2,7 @@
 
 Which critical facilities in Texas most need backup power (all 254 counties, with a section for the 16 North Central Texas (NCTCOG) counties), whether they fit the **Texas Backup Power Package Program**, and roughly what a system would be: its size, cost, the most grant it could get, and what its gas generator would emit over a 48-hour outage.
 
-This is tool #4 of the North Texas screening tools. Status: **0.3.1 (statewide, 2026-12-07; gas generator cost, 2026-12-08). Costs are screening estimates calibrated against a stratified sample of 119 NREL REopt runs on NCTCOG facilities, by facility kind; the same ratios are applied statewide.**
+This is tool #4 of the North Texas screening tools. Status: **0.4.0 (statewide, 2026-12-07; gas generator cost, 2026-12-08; REopt ratios by climate zone, 2026-12-29). Costs are screening estimates calibrated against NREL REopt runs on stratified samples of facilities, by facility kind and climate zone: 119 runs in NCTCOG and 407 in the rest of Texas, of which 431 solved.**
 
 ## The program in brief
 
@@ -51,7 +51,7 @@ All settings and sources are in `config.yaml`. The inputs once marked "Check" (o
 
 `results/figures/facility_map_texas.png` and `facility_map_nctcog.png` map the facilities over tract social vulnerability.
 
-`results/tables/reopt_sample.csv`: the REopt calibration sample (NCTCOG facilities). `results/web/`: `facilities_texas.json` and `facilities_nctcog.json` (one plain record per facility, with the cost range), `meta_texas.json` and `meta.json` (NCTCOG; totals, calibration, sources, an as-of line) and `tract_svi_texas.json` / `tract_svi_nctcog.json` (tract SVI for shading).
+`results/tables/reopt_sample.csv` and `reopt_sample_statewide.csv`: the REopt calibration samples (NCTCOG facilities, zone 3A; and zones 2A, 2B, 3B and 4B). `results/web/`: `facilities_texas.json` and `facilities_nctcog.json` (one plain record per facility, with the cost range), `meta_texas.json` and `meta.json` (NCTCOG; totals, calibration, sources, an as-of line) and `tract_svi_texas.json` / `tract_svi_nctcog.json` (tract SVI for shading).
 
 ## Method
 
@@ -68,7 +68,7 @@ All settings and sources are in `config.yaml`. The inputs once marked "Check" (o
   - Areas are measured in UTM zone 14N; at the far west and east of Texas they read up to about 1.2% high.
   - Critical load is 50% of peak (REopt's default), capped at 2.5 MW.
 - **Sizes:** these are starting sizes, not designs. The generator carries the critical load. The battery covers one hour of it. PV recharges the battery in six hours, limited by the roof. That rule was in PUCT's proposed rule and removed at adoption, so vendors now choose.
-  - Costs are REopt.jl v1.1.0 defaults (ATB 2025). The generator is natural gas at $812.50/kW: REopt's default for a generator that runs only in outages ($650/kW, diesel basis) scaled by NREL's gas/diesel ratio, $1,000/kW against $800/kW for Tier 4 diesel (Ericson and Olis, *A Comparison of Fuel Choice for Backup Generators*, NREL/TP-6A50-72509, March 2019, p. 29 and Table 7, https://docs.nlr.gov/docs/fy19osti/72509.pdf). The REopt sample was run at $650/kW; calibration reprices its generators at the gas price with REopt's sizes held. Generators are about 4% of REopt's capital cost in the sample, so a re-run would change little, and holding the sizes gives an upper bound (REopt could only pick a cheaper mix).
+  - Costs are REopt.jl v1.1.0 defaults (ATB 2025). The generator is natural gas at $812.50/kW: REopt's default for a generator that runs only in outages ($650/kW, diesel basis) scaled by NREL's gas/diesel ratio, $1,000/kW against $800/kW for Tier 4 diesel (Ericson and Olis, *A Comparison of Fuel Choice for Backup Generators*, NREL/TP-6A50-72509, March 2019, p. 29 and Table 7, https://docs.nlr.gov/docs/fy19osti/72509.pdf). The NCTCOG REopt sample was run at $650/kW (the statewide one at $812.50); calibration reprices its generators at the gas price with REopt's sizes held. Generators are about 4% of REopt's capital cost in the sample, so a re-run would change little, and holding the sizes gives an upper bound (REopt could only pick a cheaper mix).
 - **Emissions:** the generator covers 48 hours of critical load less the day's PV (at the DFW solar yield statewide), at the federal limit for new emergency gas engines of 130 hp or more made from 2009 (40 CFR 60 JJJJ Table 1: 2.0 g NOx per hp-hr). Certified engines usually test lower. It is not a ceiling for smaller engines (25–130 hp: 10 g NOx+HC), engines made before 2009 or modified engines (3.0 g). Most screened generators are under 130 hp (about 92 kW electric): 73% statewide, 63% in NCTCOG. For those the federal limit is the looser 10 g NOx+HC per hp-hr, so the NOx figures may understate them. Texas's own rules (30 TAC 117) were not checked.
 - **Ozone nonattainment:** 20 counties (EPA Green Book, current to 2026-11-30; 40 CFR 81.344). Under the 2008 standard, Severe since 2022-11-07: Dallas-Fort Worth (10 counties) and Houston-Galveston-Brazoria (8). Under the 2015 standard, Serious since 2024-07-22: DFW (9; not Rockwall), HGB (6; not Liberty or Waller) and San Antonio (Bexar); Marginal: El Paso. Ten of the 16 NCTCOG counties are in the DFW area.
 - **Risk:**
@@ -87,9 +87,9 @@ All settings and sources are in `config.yaml`. The inputs once marked "Check" (o
 | Screening cost (REopt default prices, gas generator) | about $2.78 billion | about $786 million |
 | Most the $500/kW grant could cover | about $661 million | about $189 million |
 | NOx if every generator ran 48 hours | about 75 tons (44 in nonattainment counties) | about 21 tons (19.5 in nonattainment counties) |
-| Calibrated cost, all sized facilities | about $4.84 billion (midpoint; range $4.51–5.22 billion) | about $1.30 billion (midpoint; range $1.22–1.41 billion) |
+| Calibrated cost, all sized facilities | about $5.01 billion (midpoint; range $4.65–5.44 billion) | about $1.30 billion (midpoint; range $1.22–1.41 billion) |
 
-Texas totals use the NCTCOG REopt ratios. Wastewater plants (1,277 in Texas) have no size yet.
+Texas totals use each climate zone's own REopt ratios (see REopt calibration). Until 0.3.1 they used NCTCOG's everywhere, which gave $4.84 billion. Wastewater plants (1,277 in Texas) have no size yet.
 
 - **Shelters (3,656 in Texas, 906 in NCTCOG) and fire/EMS stations (2,960; 564) are the most numerous.** Hospitals carry the largest loads.
 - **Outages:** Dallas County has the most outage time, at 9.5 customer-hours per customer per year. Its longest spell with 1%+ of customers out was about 5 days (Winter Storm Uri).
@@ -116,31 +116,37 @@ The first REopt runs (API v3) sized the highest-vulnerability facility of each k
 
 ## REopt calibration
 
-`python scripts/run_reopt.py` runs a stratified sample: 16 facilities per kind, spread over the quartiles of critical load, plus the highest-vulnerability facility of each kind. The outages, starting sizes and prices are as in the pilot above. For each kind with at least 5 optimal runs, the ratio of REopt's capital cost to the screening cost sets the published range: the 25th–75th percentile of the ratio times each facility's screening cost, with the median as the midpoint. The grant maximum is the lesser of $500/kW × critical load and the top of the range.
+`python scripts/run_reopt.py` runs a stratified sample of NCTCOG, which is all climate zone 3A: 16 facilities per kind, spread over the quartiles of critical load, plus the highest-vulnerability facility of each kind. `--statewide` does the same in each of the other zones (16 per kind and zone, or every facility where there are fewer). The outages, starting sizes and prices are as in the pilot above, except that the statewide runs used the $812.50/kW gas generator price. For each kind and zone with at least 5 optimal runs, the ratio of REopt's capital cost to the screening cost sets the published range: the 25th–75th percentile of the ratio times each facility's screening cost, with the median as the midpoint. The grant maximum is the lesser of $500/kW × critical load and the top of the range.
 
-| Kind | Runs | Ratio, 25th / median / 75th |
-|---|---:|---|
-| Hospital | 17 | 2.34 / 2.63 / 2.77 |
-| Nursing home | 15 | 1.87 / 1.92 / 1.97 |
-| Senior housing | 12 | 1.88 / 1.93 / 1.95 |
-| Dialysis | 14 | 1.48 / 1.54 / 1.56 |
-| Police | 16 | 1.43 / 1.48 / 1.81 |
-| Fire/EMS | 17 | 1.42 / 1.47 / 1.52 |
-| Shelter | 12 | 1.20 / 1.26 / 1.42 |
+REopt capital cost over screening cost, at the $812.50/kW gas generator price: 25th percentile / median / 75th percentile (optimal runs).
 
-- **16 of the 119 runs timed out** on REopt's server (its 600-second limit), all for small loads of 2–35 kW. They are left out, so the ratios for small facilities rest on larger ones. Senior housing and shelters lost the most (5 each).
+| Kind | 3A (Dallas; all of NCTCOG) | 2A (Houston) | 2B (Laredo) | 3B (El Paso) | 4B (Amarillo) |
+|---|---|---|---|---|---|
+| Hospital | 2.21 / 2.44 / 2.55 (17) | 2.31 / 2.47 / 2.69 (16) | 2.25 / 2.28 / 2.54 (13) | 2.07 / 2.12 / 2.29 (15) | 2.27 / 2.28 / 2.36 (16) |
+| Nursing home | 1.78 / 1.83 / 1.87 (15) | 1.80 / 1.91 / 1.97 (11) | 2.02 / 2.02 / 2.05 (9) | 1.96 / 2.05 / 2.09 (12) | 1.98 / 2.00 / 2.02 (10) |
+| Senior housing | 1.79 / 1.83 / 1.85 (12) | 1.86 / 1.94 / 1.95 (12) | 2.00 / 2.02 / 2.06 (7) | 2.04 / 2.07 / 2.09 (13) | 1.99 / 2.00 / 2.03 (6) |
+| Dialysis | 1.39 / 1.45 / 1.47 (14) | 1.54 / 1.60 / 1.63 (13) | 1.74 / 1.77 / 1.81 (9) | 1.68 / 1.89 / 1.99 (12) | 1.59 / 1.70 / 1.81 (36*) |
+| Police | 1.35 / 1.39 / 1.70 (16) | 1.66 / 1.79 / 1.95 (13) | 1.50 / 1.58 / 1.63 (16) | 1.66 / 1.81 / 1.83 (12) | 1.60 / 1.82 / 1.84 (13) |
+| Fire/EMS | 1.34 / 1.38 / 1.43 (17) | 1.51 / 1.54 / 1.60 (11) | 1.57 / 1.61 / 1.65 (14) | 1.58 / 1.66 / 1.81 (13) | 1.49 / 1.59 / 1.77 (11) |
+| Shelter | 1.13 / 1.19 / 1.33 (12) | 1.08 / 1.30 / 1.47 (12) | 0.86 / 1.23 / 1.27 (12) | 1.11 / 1.27 / 1.43 (12) | 1.21 / 1.31 / 1.62 (13) |
+
+\* Only 2 dialysis runs solved in zone 4B, so its 3 sized centres take the 36 dialysis runs of zones 2A, 2B, 3B and 4B together.
+
+- **16 of the 119 NCTCOG runs timed out** on REopt's server (its 600-second limit), all for small loads of 2–35 kW. They are left out, so the ratios for small facilities rest on larger ones. Senior housing and shelters lost the most (5 each).
+- **79 of the 407 statewide runs did not solve:** 77 timed out and 2 never finished. 73 were loads of 35 kW or less. Nursing homes lost the most (21).
+- **Zone 3A facilities outside NCTCOG** use the NCTCOG ratios, so their costs did not change.
 - **Rate limit:** NREL allows 1,000 calls an hour, and polling counts. Eight jobs polling every 45 seconds hit it; `run_reopt.py` now runs 4 jobs, polls every 60 seconds and waits when refused.
 - **Hospitals' ratio is highest** because REopt adds the most solar where loads are largest.
 
 ## Limits
 
 - **One record dropped by hand** (`exclude` in `config.yaml`): HIFLD lists Texas Vista Medical Center, a San Antonio hospital that closed in 2023, as open, with its point in Dallas.
-- **REopt calibration is NCTCOG's.** No REopt runs were made outside NCTCOG; other regions' solar, prices and loads differ, so Texas cost ranges are less certain than NCTCOG's.
+- **REopt ratios rest on 6–17 runs per kind and zone,** and small loads are under-represented because they timed out most. All runs use one statewide electricity price.
 - **Footprint matching is approximate.** 221 hospitals and dialysis centres in Texas (52 in NCTCOG) matched a footprint far from their type's typical size, such as a clinic inside a hospital or mall; they are flagged in `size_check`. Proxy types make sizes for nursing homes, police, fire, shelters and senior housing rougher.
 - **No size for wastewater plants yet:** their load depends on plant flow, not floor area.
 - **Not covered yet:** drinking-water plants, cooling centres, urgent care and public health departments. No public dataset with locations was found.
 - **Existing generators** are known only where FEMA's shelter data records them.
-- **REopt has sized only a sample.** Every facility is scaled from its kind's sample; a design would need its own run and site data.
+- **REopt has sized only a sample.** Every facility is scaled from the sample for its kind and zone; a design would need its own run and site data.
 
 ## Licence
 

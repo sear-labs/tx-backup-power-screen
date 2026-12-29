@@ -14,3 +14,4 @@ decided.
 2026-12-08 — Generators priced as natural gas at $812.50/kW: REopt's $650/kW diesel default × NREL's gas/diesel ratio 1,000/800 (NREL/TP-6A50-72509); the $650 REopt sample is repriced with REopt's sizes held — the program bars diesel — Jones
 2026-12-08 — Run a statewide REopt sample for the climate zones outside NCTCOG (407 facilities; commit f23ee43); the NCTCOG ratios stay in use until its results are folded in — reason not recorded — Jones
 2026-12-13 — Project type: PI-led; Jones is first author — the tools are the PI's idea, carried through by the PI with AI tools — Jones
+2026-12-29 — Texas costs use the statewide REopt runs; zone 3A keeps the NCTCOG ratios — Jones. By kind and climate zone rather than pooled by kind, because each zone got about 16 runs per kind whatever its size, so pooling under-counts Houston's zone — Claude, reported to Jones

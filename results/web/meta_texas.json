@@ -14,7 +14,7 @@
   },
   "in_most_vulnerable_quarter": 3180,
   "priced": 8534,
-  "cost_mid_total_musd": 4842.0,
+  "cost_mid_total_musd": 5011.0,
   "grant_max_total_musd_priced": 661.0,
   "sized": 8534,
   "grant_max_total_musd_sized": 661.0,
@@ -22,55 +22,321 @@
   "calibration": [
     {
       "kind": "dialysis",
+      "climate_zone": "2A",
+      "n": 13,
+      "ratio_p25": 1.54,
+      "ratio_median": 1.6,
+      "ratio_p75": 1.63,
+      "basis": "zone"
+    },
+    {
+      "kind": "dialysis",
+      "climate_zone": "2B",
+      "n": 9,
+      "ratio_p25": 1.74,
+      "ratio_median": 1.77,
+      "ratio_p75": 1.81,
+      "basis": "zone"
+    },
+    {
+      "kind": "dialysis",
+      "climate_zone": "3A",
       "n": 14,
       "ratio_p25": 1.39,
       "ratio_median": 1.45,
-      "ratio_p75": 1.47
+      "ratio_p75": 1.47,
+      "basis": "zone"
+    },
+    {
+      "kind": "dialysis",
+      "climate_zone": "3B",
+      "n": 12,
+      "ratio_p25": 1.68,
+      "ratio_median": 1.89,
+      "ratio_p75": 1.99,
+      "basis": "zone"
+    },
+    {
+      "kind": "dialysis",
+      "climate_zone": "4B",
+      "n": 36,
+      "ratio_p25": 1.59,
+      "ratio_median": 1.7,
+      "ratio_p75": 1.81,
+      "basis": "pooled"
     },
     {
       "kind": "fire_ems",
+      "climate_zone": "2A",
+      "n": 11,
+      "ratio_p25": 1.51,
+      "ratio_median": 1.54,
+      "ratio_p75": 1.6,
+      "basis": "zone"
+    },
+    {
+      "kind": "fire_ems",
+      "climate_zone": "2B",
+      "n": 14,
+      "ratio_p25": 1.57,
+      "ratio_median": 1.61,
+      "ratio_p75": 1.65,
+      "basis": "zone"
+    },
+    {
+      "kind": "fire_ems",
+      "climate_zone": "3A",
       "n": 17,
       "ratio_p25": 1.34,
       "ratio_median": 1.38,
-      "ratio_p75": 1.43
+      "ratio_p75": 1.43,
+      "basis": "zone"
+    },
+    {
+      "kind": "fire_ems",
+      "climate_zone": "3B",
+      "n": 13,
+      "ratio_p25": 1.58,
+      "ratio_median": 1.66,
+      "ratio_p75": 1.81,
+      "basis": "zone"
+    },
+    {
+      "kind": "fire_ems",
+      "climate_zone": "4B",
+      "n": 11,
+      "ratio_p25": 1.49,
+      "ratio_median": 1.59,
+      "ratio_p75": 1.77,
+      "basis": "zone"
     },
     {
       "kind": "hospital",
+      "climate_zone": "2A",
+      "n": 16,
+      "ratio_p25": 2.31,
+      "ratio_median": 2.47,
+      "ratio_p75": 2.69,
+      "basis": "zone"
+    },
+    {
+      "kind": "hospital",
+      "climate_zone": "2B",
+      "n": 13,
+      "ratio_p25": 2.25,
+      "ratio_median": 2.28,
+      "ratio_p75": 2.54,
+      "basis": "zone"
+    },
+    {
+      "kind": "hospital",
+      "climate_zone": "3A",
       "n": 17,
       "ratio_p25": 2.21,
       "ratio_median": 2.44,
-      "ratio_p75": 2.55
+      "ratio_p75": 2.55,
+      "basis": "zone"
+    },
+    {
+      "kind": "hospital",
+      "climate_zone": "3B",
+      "n": 15,
+      "ratio_p25": 2.07,
+      "ratio_median": 2.12,
+      "ratio_p75": 2.29,
+      "basis": "zone"
+    },
+    {
+      "kind": "hospital",
+      "climate_zone": "4B",
+      "n": 16,
+      "ratio_p25": 2.27,
+      "ratio_median": 2.28,
+      "ratio_p75": 2.36,
+      "basis": "zone"
     },
     {
       "kind": "nursing_home",
+      "climate_zone": "2A",
+      "n": 11,
+      "ratio_p25": 1.8,
+      "ratio_median": 1.91,
+      "ratio_p75": 1.97,
+      "basis": "zone"
+    },
+    {
+      "kind": "nursing_home",
+      "climate_zone": "2B",
+      "n": 9,
+      "ratio_p25": 2.02,
+      "ratio_median": 2.02,
+      "ratio_p75": 2.05,
+      "basis": "zone"
+    },
+    {
+      "kind": "nursing_home",
+      "climate_zone": "3A",
       "n": 15,
       "ratio_p25": 1.78,
       "ratio_median": 1.83,
-      "ratio_p75": 1.87
+      "ratio_p75": 1.87,
+      "basis": "zone"
+    },
+    {
+      "kind": "nursing_home",
+      "climate_zone": "3B",
+      "n": 12,
+      "ratio_p25": 1.96,
+      "ratio_median": 2.05,
+      "ratio_p75": 2.09,
+      "basis": "zone"
+    },
+    {
+      "kind": "nursing_home",
+      "climate_zone": "4B",
+      "n": 10,
+      "ratio_p25": 1.98,
+      "ratio_median": 2.0,
+      "ratio_p75": 2.02,
+      "basis": "zone"
     },
     {
       "kind": "police",
+      "climate_zone": "2A",
+      "n": 13,
+      "ratio_p25": 1.66,
+      "ratio_median": 1.79,
+      "ratio_p75": 1.95,
+      "basis": "zone"
+    },
+    {
+      "kind": "police",
+      "climate_zone": "2B",
+      "n": 16,
+      "ratio_p25": 1.5,
+      "ratio_median": 1.58,
+      "ratio_p75": 1.63,
+      "basis": "zone"
+    },
+    {
+      "kind": "police",
+      "climate_zone": "3A",
       "n": 16,
       "ratio_p25": 1.35,
       "ratio_median": 1.39,
-      "ratio_p75": 1.7
+      "ratio_p75": 1.7,
+      "basis": "zone"
+    },
+    {
+      "kind": "police",
+      "climate_zone": "3B",
+      "n": 12,
+      "ratio_p25": 1.66,
+      "ratio_median": 1.81,
+      "ratio_p75": 1.83,
+      "basis": "zone"
+    },
+    {
+      "kind": "police",
+      "climate_zone": "4B",
+      "n": 13,
+      "ratio_p25": 1.6,
+      "ratio_median": 1.82,
+      "ratio_p75": 1.84,
+      "basis": "zone"
     },
     {
       "kind": "senior_housing",
+      "climate_zone": "2A",
+      "n": 12,
+      "ratio_p25": 1.86,
+      "ratio_median": 1.94,
+      "ratio_p75": 1.95,
+      "basis": "zone"
+    },
+    {
+      "kind": "senior_housing",
+      "climate_zone": "2B",
+      "n": 7,
+      "ratio_p25": 2.0,
+      "ratio_median": 2.02,
+      "ratio_p75": 2.06,
+      "basis": "zone"
+    },
+    {
+      "kind": "senior_housing",
+      "climate_zone": "3A",
       "n": 12,
       "ratio_p25": 1.79,
       "ratio_median": 1.83,
-      "ratio_p75": 1.85
+      "ratio_p75": 1.85,
+      "basis": "zone"
+    },
+    {
+      "kind": "senior_housing",
+      "climate_zone": "3B",
+      "n": 13,
+      "ratio_p25": 2.04,
+      "ratio_median": 2.07,
+      "ratio_p75": 2.09,
+      "basis": "zone"
+    },
+    {
+      "kind": "senior_housing",
+      "climate_zone": "4B",
+      "n": 6,
+      "ratio_p25": 1.99,
+      "ratio_median": 2.0,
+      "ratio_p75": 2.03,
+      "basis": "zone"
     },
     {
       "kind": "shelter",
+      "climate_zone": "2A",
+      "n": 12,
+      "ratio_p25": 1.08,
+      "ratio_median": 1.3,
+      "ratio_p75": 1.47,
+      "basis": "zone"
+    },
+    {
+      "kind": "shelter",
+      "climate_zone": "2B",
+      "n": 12,
+      "ratio_p25": 0.86,
+      "ratio_median": 1.23,
+      "ratio_p75": 1.27,
+      "basis": "zone"
+    },
+    {
+      "kind": "shelter",
+      "climate_zone": "3A",
       "n": 12,
       "ratio_p25": 1.13,
       "ratio_median": 1.19,
-      "ratio_p75": 1.33
+      "ratio_p75": 1.33,
+      "basis": "zone"
+    },
+    {
+      "kind": "shelter",
+      "climate_zone": "3B",
+      "n": 12,
+      "ratio_p25": 1.11,
+      "ratio_median": 1.27,
+      "ratio_p75": 1.43,
+      "basis": "zone"
+    },
+    {
+      "kind": "shelter",
+      "climate_zone": "4B",
+      "n": 13,
+      "ratio_p25": 1.21,
+      "ratio_median": 1.31,
+      "ratio_p75": 1.62,
+      "basis": "zone"
     }
   ],
-  "calibration_scope": "REopt runs on a sample of NCTCOG facilities; the same cost ratios are applied statewide",
+  "calibration_scope": "REopt runs on samples of facilities in each Texas climate zone; each facility takes the cost ratios of its own kind and zone",
   "generator_cost": "Natural gas generator at $812.50/kW: REopt's $650/kW diesel default scaled by NREL's gas/diesel ratio ($1,000 vs $800/kW; Ericson & Olis, NREL/TP-6A50-72509, March 2019, https://docs.nlr.gov/docs/fy19osti/72509.pdf). NOx at the federal limit for new emergency gas engines of 130 hp or more (2.0 g/hp-hr, 40 CFR 60 Subpart JJJJ); most screened units are smaller, where the limit is looser (10 g/hp-hr NOx+HC), so NOx may be understated for them.",
   "building_loads": "NREL ComStock, one county per IECC climate zone (Harris, Webb, Dallas, El Paso, Randall)",
   "outage_years": "2018-2025",

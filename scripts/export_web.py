@@ -8,10 +8,11 @@ fields), tract_svi_{texas,nctcog}.json, and meta_texas.json / meta.json
 sources and an as-of line.
 
 Costs: the screening cost is scaled by the REopt/screening cost ratio of the
-REopt sample for that facility kind. The range is the ratio's 25th-75th
-percentile; the midpoint is the median. Kinds with fewer than 5 REopt
-results get no dollar figures. The REopt sample is NCTCOG facilities; the
-same ratios are applied statewide (meta says so).
+REopt sample for that facility kind and climate zone. The range is the
+ratio's 25th-75th percentile; the midpoint is the median. Zone 3A (all of
+NCTCOG) uses the NCTCOG sample, the other zones the statewide sample. A kind
+with fewer than 5 REopt results in a zone takes the statewide sample's
+results for that kind pooled over its zones (calibration "basis": "pooled").
 """
 from __future__ import annotations
 
@@ -28,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 T = ROOT / "results" / "tables"
 OUT = ROOT / "results" / "web"
 sys.path.insert(0, str(ROOT / "src"))
-from tx_backup_power_screen import sources  # noqa: E402
+from tx_backup_power_screen import calibrate, sources  # noqa: E402
 
 
 def _s(x):
@@ -41,20 +42,15 @@ LABEL = {"hospital": "Hospital", "nursing_home": "Nursing home", "dialysis": "Di
 QUALIFIES = {"(vi) local designation needed": "Only if the city or county designates it"}
 
 
-def calibration(cfg: dict, min_n: int = 5) -> pd.DataFrame:
-    p = T / "reopt_sample.csv"
-    if not p.exists():
-        return pd.DataFrame(columns=["kind", "n", "ratio_p25", "ratio_median", "ratio_p75"])
-    s = pd.read_csv(p)
-    s = s[s.reopt_status.eq("optimal") & s.reopt_capital_cost_usd.notna() & (s.cost_usd > 0)]
-    # the sample ran at an older generator price: reprice both its REopt generators (REopt's sizes held: an
-    # upper bound, since REopt could only pick a cheaper mix at the new price) and its screening generators
-    gen_delta = cfg["costs"]["generator_per_kw"] - cfg["reopt"]["generator_per_kw_in_sample"]
-    reopt = s.reopt_capital_cost_usd + gen_delta * s.reopt_generator_kw.fillna(0)
-    s["ratio"] = reopt / (s.cost_usd + gen_delta * s.generator_kw.fillna(0))
-    c = s.groupby("kind").ratio.agg(n="size", ratio_p25=lambda x: x.quantile(.25), ratio_median="median",
-                                    ratio_p75=lambda x: x.quantile(.75)).reset_index()
-    return c[c.n >= min_n]
+def calibration(cfg: dict) -> pd.DataFrame:
+    """Cost ratios by kind and climate zone: 3A from the NCTCOG sample, the other zones from the statewide one."""
+    price, zones = cfg["costs"]["generator_per_kw"], ["2A", "2B", "3A", "3B", "4B"]
+    # the NCTCOG sample ran before the gas generator price, which its table does not record
+    nctcog = pd.read_csv(T / "reopt_sample.csv").assign(
+        climate_zone="3A", generator_per_kw_run=cfg["reopt"]["generator_per_kw_in_sample"])
+    rest = pd.read_csv(T / "reopt_sample_statewide.csv")
+    runs = pd.concat([calibrate.ratios(nctcog, price), calibrate.ratios(rest, price)])
+    return calibrate.by_zone(runs, zones, pool=[z for z in zones if z != "3A"])
 
 
 AS_OF = ("Facility lists retrieved 7 December 2026 (hospitals: HIFLD, data to April 2024); outages 2018-2025 "
@@ -70,7 +66,7 @@ GENERATOR_COST = ("Natural gas generator at $812.50/kW: REopt's $650/kW diesel d
 def export(folder: Path, suffix: str, meta_name: str, area: str, county_fips: set | None, cal: pd.DataFrame,
            cfg: dict) -> None:
     t = pd.read_csv(folder / "facilities.csv", dtype={"tract": str})
-    t = t.merge(cal, on="kind", how="left")
+    t = t.merge(cal, on=["kind", "climate_zone"], how="left", validate="m:1")
     for q, col in (("ratio_p25", "cost_low_usd"), ("ratio_median", "cost_mid_usd"), ("ratio_p75", "cost_high_usd")):
         t[col] = (t.cost_usd * t[q]).round(-3)
     t["grant_max_usd"] = np.fmin(500 * t.critical_kw, t.cost_high_usd).round(-3)   # $500/kW cap, 16 TAC 25.513(g)(2)
@@ -110,6 +106,13 @@ def export(folder: Path, suffix: str, meta_name: str, area: str, county_fips: se
         {f: round(100 * v, 1) for f, v in zip(svi.FIPS, svi.RPL_THEMES)}, separators=(",", ":"), allow_nan=False))
     s = json.loads((folder / "summary.json").read_text())
     priced = t[t.cost_mid_usd.notna()]
+    if county_fips:     # NCTCOG is all zone 3A: one row per kind
+        table = cal[cal.climate_zone.eq("3A")].drop(columns=["climate_zone", "basis"])
+        scope = "REopt runs on a sample of NCTCOG facilities"
+    else:
+        table = cal
+        scope = ("REopt runs on samples of facilities in each Texas climate zone; each facility takes the cost ratios "
+                 "of its own kind and zone")
     meta = {
         "area": area,
         "as_of": AS_OF,
@@ -123,8 +126,8 @@ def export(folder: Path, suffix: str, meta_name: str, area: str, county_fips: se
         "grant_max_total_musd_sized": round(float(t.grant_max_usd.sum() / 1e6), 0),
         "tract_svi_file": f"tract_svi_{suffix}.json (CDC/ATSDR SVI 2022 within-Texas percentile x 100, by 2020 tract "
                           "GEOID)",
-        "calibration": cal.round(2).to_dict("records"),
-        "calibration_scope": "REopt runs on a sample of NCTCOG facilities; the same cost ratios are applied statewide",
+        "calibration": table.round(2).to_dict("records"),
+        "calibration_scope": scope,
         "generator_cost": GENERATOR_COST,
         "building_loads": "NREL ComStock, one county per IECC climate zone (Harris, Webb, Dallas, El Paso, Randall)",
         "outage_years": "2018-2025",

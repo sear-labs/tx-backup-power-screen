@@ -52,8 +52,9 @@ planned with the "Website erickjonesphd.com" chat once results exist.
 - **Statewide, with an NCTCOG section** (Jones, relayed by the TES chat,
   2026-12-07; same pattern as tool #5). results/tables/ is Texas,
   results/tables/nctcog/ the section; meta.json stays NCTCOG because the
-  demo reads it, meta_texas.json is Texas. REopt ratios come from the NCTCOG
-  sample and are applied statewide, labelled so. Building loads use one
+  demo reads it, meta_texas.json is Texas. REopt ratios are by kind and climate
+  zone: 3A from the NCTCOG sample, the other zones from the statewide sample
+  (`calibrate.py`; Jones, 2026-12-29). Building loads use one
   ComStock county per climate zone. Any change must leave the NCTCOG
   facility table identical unless the change is meant to move it.
 - EAGLE-I over-reports customers out in about half of Texas counties: readings
@@ -62,7 +63,7 @@ planned with the "Website erickjonesphd.com" chat once results exist.
   real.
 - **Generators are priced as natural gas** (Jones, relayed by the TES chat,
   2026-12-08): $812.50/kW, REopt's $650/kW diesel default x NREL's
-  gas/diesel ratio (1,000/800, NREL/TP-6A50-72509). The REopt sample ran at
+  gas/diesel ratio (1,000/800, NREL/TP-6A50-72509). The NCTCOG REopt sample ran at
   $650/kW (`reopt.generator_per_kw_in_sample`); calibration reprices it with
   REopt's sizes held rather than re-running REopt. Re-run REopt only if the
   generator share of its capital cost (about 4%) stops being small.
