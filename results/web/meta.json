@@ -70,7 +70,7 @@
       "ratio_p75": 1.33
     }
   ],
-  "calibration_scope": "REopt runs on a sample of NCTCOG facilities; the same cost ratios are applied statewide",
+  "calibration_scope": "REopt runs on a sample of NCTCOG facilities",
   "generator_cost": "Natural gas generator at $812.50/kW: REopt's $650/kW diesel default scaled by NREL's gas/diesel ratio ($1,000 vs $800/kW; Ericson & Olis, NREL/TP-6A50-72509, March 2019, https://docs.nlr.gov/docs/fy19osti/72509.pdf). NOx at the federal limit for new emergency gas engines of 130 hp or more (2.0 g/hp-hr, 40 CFR 60 Subpart JJJJ); most screened units are smaller, where the limit is looser (10 g/hp-hr NOx+HC), so NOx may be understated for them.",
   "building_loads": "NREL ComStock, one county per IECC climate zone (Harris, Webb, Dallas, El Paso, Randall)",
   "outage_years": "2018-2025",

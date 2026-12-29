@@ -3,7 +3,7 @@ import pandas as pd
 import yaml
 from pathlib import Path
 
-from tx_backup_power_screen import screen, sources
+from tx_backup_power_screen import calibrate, screen, sources
 
 CFG = yaml.safe_load(open(Path(__file__).resolve().parents[1] / "config.yaml"))
 
@@ -53,3 +53,29 @@ def test_county_outages_caps_readings_above_customers():
     assert r.max_share_out == 1.0 and r.max_share_reported == 3.0 and r.reported_over_customers
     # capped: (50 + 100 + 100) customer-quarter-hours / 100 customers, one year
     assert abs(r.customer_hours_out_per_customer_yr - 250 * 0.25 / 100) < 1e-9
+
+
+def _runs(kind, zone, ratios, price=812.5):
+    return pd.DataFrame({"kind": kind, "climate_zone": zone, "reopt_status": "optimal", "cost_usd": 100.0,
+                         "generator_kw": 0.0, "reopt_generator_kw": 0.0, "generator_per_kw_run": price,
+                         "reopt_capital_cost_usd": [100.0 * r for r in ratios]})
+
+
+def test_ratios_use_own_zone_and_pool_only_thin_strata():
+    runs = calibrate.ratios(pd.concat([_runs("police", "3A", [9] * 5), _runs("police", "2A", [1] * 5),
+                                       _runs("police", "4B", [3] * 4)]), 812.5)
+    c = calibrate.by_zone(runs, ["2A", "3A", "4B"], pool=["2A", "4B"]).set_index("climate_zone")
+    assert c.ratio_median.to_dict() == {"2A": 1.0, "3A": 9.0, "4B": 1.0}   # 4B: median of 2A and 4B, never 3A
+    assert c.basis.to_dict() == {"2A": "zone", "3A": "zone", "4B": "pooled"} and c.n["4B"] == 9
+
+
+def test_a_thin_zone_outside_the_pool_gets_no_ratio():
+    runs = calibrate.ratios(pd.concat([_runs("police", "3A", [9] * 4), _runs("police", "2A", [1] * 5)]), 812.5)
+    assert set(calibrate.by_zone(runs, ["2A", "3A"], pool=["2A"]).climate_zone) == {"2A"}
+
+
+def test_ratios_reprice_old_runs_and_drop_failed_ones():
+    s = _runs("police", "3A", [2, 2], price=650).assign(generator_kw=1.0, reopt_generator_kw=0.5)
+    s.loc[1, "reopt_status"] = "error"
+    r = calibrate.ratios(s, 750)
+    assert len(r) == 1 and np.isclose(r.ratio.iloc[0], (200 + 50) / (100 + 100))
